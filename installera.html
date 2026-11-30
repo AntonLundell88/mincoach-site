@@ -27,8 +27,10 @@
       <p class="section-eyebrow">Kom igång</p>
       <h1>Lägg MinCoach på hemskärmen</h1>
       <p class="guide-ingress">
+        <!-- Samma borttagna siffra som på startsidan: "två tryck" stämde före
+             iOS 26, och en sida som räknar tryck motsägs av stegen under den. -->
         MinCoach finns inte i App Store. Den installeras direkt från
-        webbläsaren — två tryck, inget konto först, inget att ladda ner.
+        webbläsaren — inget konto först, inget att ladda ner.
       </p>
     </section>
 
@@ -113,10 +115,23 @@
                 <p>Öppna appen i Safari, enligt rutan ovanför. I adressfältet ska det stå <strong>app.mincoach.app</strong>.</p>
               </div>
             </li>
+            <!-- iOS 26 FLYTTADE DELA-KNAPPEN. Här stod "Tryck på Dela i
+                 fältet längst ner", vilket stämde när sidan skrevs. I iOS 26:s
+                 kompakta Safari finns ingen dela-ikon i bottenraden alls — den
+                 har bakåtpil, ☰, adressen, uppdatera och flikar, och Dela
+                 ligger inne i ☰-menyn. Verifierat med skärmbilder från Antons
+                 iPhone 2026-11-30.
+
+                 Apple skriver att den som valt fliklayouten Botten eller Topp
+                 fortfarande ser ikonen direkt, så båda vägarna nämns. -->
             <li>
               <span class="steg-nr">2</span>
               <div class="steg-text">
-                <p>Tryck på <strong>Dela</strong> i fältet längst ner.</p>
+                <p>
+                  Tryck på <strong>☰</strong> längst ner och välj
+                  <strong>Dela</strong>. Ser du dela-ikonen direkt i fältet
+                  trycker du den i stället.
+                </p>
                 <div class="knappbild knappbild-ensam">
                   <span class="ios-knapp" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -125,15 +140,27 @@
                       <path d="M7.4 10.2H5.6A1.6 1.6 0 0 0 4 11.8v7.6A1.6 1.6 0 0 0 5.6 21h12.8a1.6 1.6 0 0 0 1.6-1.6v-7.6a1.6 1.6 0 0 0-1.6-1.6h-1.8" />
                     </svg>
                   </span>
-                  <span class="knappbild-text">Så ser ikonen ut</span>
+                  <span class="knappbild-text">Dela-ikonen, om du har den</span>
                 </div>
               </div>
             </li>
+            <!-- Utan det här steget hittar ingen fram: "Lägg till på
+                 hemskärmen" ligger under den hopfällda delen av
+                 delningsrutan. Samma extrasteg som Chrome på iPhone redan
+                 krävde — sedan iOS 26 gäller det Safari också. -->
             <li>
               <span class="steg-nr">3</span>
               <div class="steg-text">
                 <p>
-                  Scrolla ner i listan som kommer upp och välj
+                  Tryck <strong>Visa mer</strong> längst ner till höger i rutan.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="steg-nr">4</span>
+              <div class="steg-text">
+                <p>
+                  Scrolla ner i listan och välj
                   <strong>Lägg till på hemskärmen</strong>.
                 </p>
                 <div class="ark" aria-hidden="true">
@@ -167,7 +194,7 @@
               </div>
             </li>
             <li>
-              <span class="steg-nr">4</span>
+              <span class="steg-nr">5</span>
               <div class="steg-text">
                 <p>Tryck <strong>Lägg till</strong> uppe till höger. Klart.</p>
               </div>
