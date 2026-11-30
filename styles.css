@@ -778,6 +778,17 @@ section { padding: 0 1.5rem; }
   letter-spacing: -0.01em;
 }
 
+/* Raden som motsäger antagandet står före listan och väger tyngre än den:
+   full textfärg mot listans dämpade, och ingen bock framför — den är inte
+   en punkt i uppräkningen, den är förutsättningen för att punkterna ska
+   läsas rätt. */
+.varfor-ledning {
+  margin: -0.4rem 0 1.5rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
 .varfor-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.35rem; }
 
 .varfor-lista li {
