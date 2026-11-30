@@ -899,6 +899,15 @@ section { padding: 0 1.5rem; }
 .steg-text p { margin: 0; font-size: 0.95rem; line-height: 1.6; color: var(--text-muted); }
 .steg-text strong { color: var(--text); font-weight: 600; }
 
+/* Eftertexten under ett steg: mindre och svagare, för den gäller
+   undantaget. Den som följer stegen rakt igenom ska kunna hoppa över den
+   utan att tappa något. */
+.steg-not {
+  margin-top: 0.6rem !important;
+  font-size: 0.85rem !important;
+  color: var(--text-faint) !important;
+}
+
 /* --- Ritade knappar --- */
 
 /* Ikonerna är ritade, inte skärmdumpade: en skärmdump är en annan telefon,
