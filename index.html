@@ -134,14 +134,17 @@
   .punkter li::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 10px; border-radius: 50%; background: var(--black); }
   .punkter.coachens li::before { background: var(--coach); }
 
-  /* Ett riktigt svar ur appen */
-  .kalla { margin-bottom: 24px; font-size: 15px; color: var(--blyerts); }
+  /* Ett riktigt svar ur appen. Samtalet står i en egen ruta, så att man ser
+     var det börjar och slutar. Var det kommer ifrån står under rutan. Ytan
+     är nedsänkt, inte upplyft, som appens ljusa ark. */
+  .ruta { margin-top: 24px; padding: 24px 22px 26px; border-radius: 24px; background: var(--krita-2); }
   .vem { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--blyerts); }
   .vem i { width: 6px; height: 6px; border-radius: 50%; background: var(--coach); }
   .fraga { margin-top: 6px; font-size: 20px; line-height: 1.35; font-weight: 600; }
   .vem.coachen { margin-top: 28px; }
-  .svar { margin-top: 6px; font-size: 32px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 700; }
+  .svar { margin-top: 6px; font-size: 28px; line-height: 1.12; letter-spacing: -0.03em; font-weight: 700; }
   .resten { margin-top: 12px; color: var(--blyerts); max-width: 36ch; }
+  .kalla { margin-top: 14px; font-size: 15px; color: var(--blyerts); }
 
   /* Kom igång */
   .steg { margin: 24px 0 0; padding: 0; list-style: none; counter-reset: steg; display: grid; gap: 20px; }
@@ -199,7 +202,8 @@
     .del > * { max-width: 680px; }
     .vem-gor-vad { grid-template-columns: 1fr 1fr; gap: 56px; }
     h2 { font-size: 36px; }
-    .svar { font-size: 48px; }
+    .ruta { padding: 36px 40px 40px; }
+    .svar { font-size: 36px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -284,12 +288,15 @@
   </section>
 
   <section class="del samtal">
+    <h2>Så svarar coachen</h2>
+    <div class="ruta">
+      <p class="vem">Anton</p>
+      <p class="fraga">Borde jag öka nästa gång till 200?</p>
+      <p class="vem coachen"><i></i>Coachen</p>
+      <p class="svar">Nä, inte 200 redan nästa benpass.</p>
+      <p class="resten">170&nbsp;×&nbsp;10 var starkt, men 30&nbsp;kg är ett väl stort kliv. Ta 175&nbsp;kg och sikta på att äga 8–10 reps med bra kontroll först. Sen kan vi börja prata om 180 och uppåt.</p>
+    </div>
     <p class="kalla">Ur Antons egen chatt med coachen, 12&nbsp;december. Anton bygger MinCoach.</p>
-    <p class="vem">Anton</p>
-    <p class="fraga">Borde jag öka nästa gång till 200?</p>
-    <p class="vem coachen"><i></i>Coachen</p>
-    <p class="svar">Nä, inte 200 redan nästa benpass.</p>
-    <p class="resten">170&nbsp;×&nbsp;10 var starkt, men 30&nbsp;kg är ett väl stort kliv. Ta 175&nbsp;kg och sikta på att äga 8–10 reps med bra kontroll först. Sen kan vi börja prata om 180 och uppåt.</p>
   </section>
 
   <section class="del kom-igang">
