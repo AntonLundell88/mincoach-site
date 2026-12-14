@@ -3,480 +3,419 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Installera MinCoach — så gör du</title>
-<meta name="description" content="MinCoach finns inte i App Store. Den installeras direkt från webbläsaren och hamnar på hemskärmen som vilken app som helst. Så här gör du, steg för steg." />
+<title>Installera MinCoach – så gör du</title>
+<meta name="description" content="MinCoach finns inte i App Store. Du lägger den på hemskärmen direkt från webbläsaren. Så här gör du, steg för steg." />
+<meta name="theme-color" content="#f3eee4" />
+<meta property="og:title" content="Installera MinCoach – så gör du" />
+<meta property="og:description" content="MinCoach finns inte i App Store. Du lägger den på hemskärmen direkt från webbläsaren. Så här gör du, steg för steg." />
+<meta property="og:image" content="https://mincoach.app/dela.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://mincoach.app/installera.html" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="assets/favicon.png" />
-<link rel="stylesheet" href="styles.css" />
+<link rel="preload" href="assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+<!--
+  Guiden för att lägga MinCoach på hemskärmen. Startsidans Testa-knapp
+  öppnar appen direkt i en telefon, och där visar appen själv stegen. Hit
+  kommer man från datorn och iPad, från "Visa hur jag installerar" och från
+  frågan om App Store.
+
+  Stegen ska stämma med appens egna (InstallationsSteg.tsx i appen): ändras
+  de där ska de ändras här. Stegen räknar inte tryck, eftersom antalet
+  ändras med iOS.
+-->
+<style>
+  @font-face {
+    font-family: "Inter";
+    src: url("assets/inter-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root {
+    --krita: #f3eee4;
+    --krita-2: #e9e2d5;
+    --vit: #fbf9f5;
+    --black: #1f1a15;
+    --blyerts: #6b6257;
+    --linje: rgba(31, 26, 21, 0.12);
+    --svar: 150ms;
+    --byte: 200ms;
+    --rorelse: cubic-bezier(0.22, 1, 0.36, 1);
+    --kant: 24px;
+  }
+  * { box-sizing: border-box; }
+  /* hidden ska vinna över klasser som sätter display, annars syns
+     "Annan telefon?" och dolda steg ändå. */
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--krita); color: var(--black);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  p { margin: 0; text-wrap: pretty; }
+  h1, h2, h3 { text-wrap: balance; }
+  .sida { max-width: 760px; margin: 0 auto; }
+
+  .knapp { transition: transform var(--svar) var(--rorelse), background-color var(--byte) ease-out; }
+  .knapp:active { transform: scale(0.98); }
+  .lank, .meny a, .namn, .annan, summary { transition: opacity var(--svar) ease-out; }
+  .lank:active, .meny a:active, .namn:active, .annan:active, summary:active { opacity: 0.6; }
+  :focus-visible { outline: 2px solid var(--black); outline-offset: 3px; border-radius: 8px; }
+
+  .huvud { display: flex; align-items: center; justify-content: space-between; padding: 6px var(--kant); }
+  .namn { display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 650; font-size: 17px; letter-spacing: -0.01em; }
+  .namn img { width: 30px; height: 30px; border-radius: 8px; }
+  .meny a { display: flex; align-items: center; min-height: 48px; padding-left: 16px; font-size: 16px; color: var(--blyerts); }
+
+  .topp { padding: 24px var(--kant) 0; }
+  h1 { margin: 0; font-size: 38px; line-height: 1.06; letter-spacing: -0.032em; font-weight: 700; }
+  .ingress { margin-top: 16px; font-size: 18px; color: var(--blyerts); max-width: 34ch; }
+  h2 { margin: 0; font-size: 26px; line-height: 1.15; letter-spacing: -0.025em; font-weight: 700; }
+  h3 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.015em; font-weight: 650; }
+
+  .knapp {
+    display: flex; align-items: center; justify-content: center; width: 100%;
+    height: 54px; padding: 0 32px; border-radius: 999px; border: 0;
+    background: var(--black); color: var(--krita);
+    font: inherit; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; cursor: pointer;
+  }
+  .lank { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: rgba(31, 26, 21, 0.35); color: var(--black); }
+
+  /* Ett kort är ett föremål: en sak att göra. Fyllning, ingen linje runt. */
+  .kort { margin: 32px var(--kant) 0; padding: 24px; border-radius: 24px; background: var(--krita-2); }
+  .kort .platt { font-size: 15px; color: var(--blyerts); }
+  .kort > h2 { margin-top: 2px; }
+  .kort > p { margin-top: 12px; color: var(--blyerts); }
+  .kort .knapp { margin-top: 20px; }
+
+  /* Steg noll */
+  .forst .platt { font-weight: 600; color: var(--black); }
+  .kontroll { margin-top: 20px; font-size: 15px; color: var(--blyerts); }
+  .adresser { margin-top: 10px; display: grid; gap: 8px; }
+  .adress { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; }
+  .adress i { flex: none; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 13px; }
+  .adress.ratt i { background: var(--black); color: var(--krita); }
+  .adress.fel { color: var(--blyerts); font-weight: 500; text-decoration: line-through; text-decoration-thickness: 1px; }
+  .adress.fel i { background: transparent; border: 1px solid rgba(31, 26, 21, 0.25); text-decoration: none; }
+
+  /* Stegen */
+  .enhet { margin: 48px var(--kant) 0; font-size: 15px; color: var(--blyerts); }
+  .enhet + #kortlista .kort:first-child { margin-top: 12px; }
+  .stegen { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 22px; }
+  .stegen li { display: flex; gap: 16px; }
+  .nr {
+    flex: none; width: 28px; height: 28px; margin-top: -1px; border-radius: 50%;
+    background: var(--krita); color: var(--black); font-size: 14px; font-weight: 650;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stegtext { min-width: 0; flex: 1; }
+  .stegtext b { font-weight: 650; }
+  .not { margin-top: 10px; font-size: 15px; color: var(--blyerts); }
+
+  /* Små avbilder av det man ser i telefonen. */
+  .knappbild { margin-top: 12px; display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--blyerts); }
+  .ikon {
+    flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--vit);
+    display: flex; align-items: center; justify-content: center; color: #1a73e8;
+    box-shadow: 0 1px 2px rgba(31, 26, 21, 0.08);
+  }
+  .ikon svg { width: 24px; height: 24px; }
+  .ikon.android { color: var(--black); }
+  .ark { margin-top: 12px; border-radius: 14px; background: var(--vit); overflow: hidden; box-shadow: 0 1px 2px rgba(31, 26, 21, 0.08); }
+  .ark-rad { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; font-size: 15px; color: var(--blyerts); }
+  .ark-rad + .ark-rad { border-top: 1px solid var(--linje); }
+  .ark-rad.vald { color: var(--black); font-weight: 600; background: rgba(31, 26, 21, 0.05); }
+  .ark-rad svg { flex: none; width: 20px; height: 20px; }
+  .ark.meny-ark .ark-rad { justify-content: flex-start; }
+
+  .varning { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--vit); font-size: 15px; color: var(--blyerts); box-shadow: 0 1px 2px rgba(31, 26, 21, 0.08); }
+  .varning b { color: var(--black); font-weight: 650; }
+  .varning > b:first-child { display: block; margin-bottom: 2px; }
+  .topp-varning { margin: 24px var(--kant) 0; padding: 16px 18px; font-size: 16px; }
+  .adress-stor { margin-top: 12px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+  .annan {
+    display: block; margin: 20px auto 0; padding: 12px 16px; border: 0; background: none;
+    font: inherit; font-size: 16px; color: var(--blyerts); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  }
+  .har-js .kort.enhetskort:not(.din) { display: none; }
+
+  /* Efteråt */
+  .del { margin-top: 96px; padding: 0 var(--kant); }
+  .hemskarm { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .hemskarm img { width: 64px; height: 64px; border-radius: 15px; box-shadow: 0 10px 22px -12px rgba(31, 26, 21, 0.6); }
+  .hemskarm span { font-size: 13px; color: var(--blyerts); width: 64px; text-align: center; }
+  .efterat h2 { margin-top: 28px; }
+  .efterat .text { margin-top: 12px; color: var(--blyerts); max-width: 36ch; }
+  .fordelar { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 18px; }
+  .fordelar li { color: var(--blyerts); max-width: 38ch; }
+  .fordelar b { display: block; color: var(--black); font-weight: 650; }
+  .efterat .not { margin-top: 24px; max-width: 38ch; }
+
+  /* Om något krånglar */
+  .lista { margin-top: 16px; }
+  details { padding: 2px 0; }
+  summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 14px 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; flex: none; font-size: 24px; font-weight: 300; line-height: 1; color: var(--blyerts); transition: transform var(--byte) var(--rorelse); }
+  details[open] summary::after { transform: rotate(45deg); }
+  .svarstext { padding: 0 32px 16px 0; color: var(--blyerts); display: grid; gap: 10px; }
+  .svarstext b { color: var(--black); font-weight: 600; }
+
+  .sist .under-knapp { margin-top: 12px; font-size: 15px; color: var(--blyerts); text-align: center; }
+  .fot { margin-top: 96px; padding: 0 var(--kant) 48px; font-size: 15px; color: var(--blyerts); display: grid; gap: 4px; }
+
+  @media (hover: hover) {
+    .knapp:hover { background: #2e2620; }
+    .lank:hover { text-decoration-color: var(--black); }
+  }
+  @media (min-width: 900px) {
+    :root { --kant: 48px; }
+    .huvud { padding-top: 16px; }
+    h1 { font-size: 56px; }
+    .ingress { font-size: 20px; max-width: 40ch; }
+    .knapp { width: auto; display: inline-flex; }
+    .kort { padding: 32px; }
+    .del { margin-top: 128px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { transition-duration: 0ms !important; }
+  }
+</style>
 </head>
 <body>
-
-  <header class="nav">
-    <div class="nav-inner">
-      <a href="index.html" class="logo">
-        <img src="assets/logo-mark.png" alt="" class="logo-mark" />
-        MinCoach
-        <span class="beta-pill">Beta</span>
-      </a>
-      <a href="https://app.mincoach.app" class="btn btn-primary btn-small">Öppna MinCoach</a>
-    </div>
+<div class="sida">
+  <header class="huvud">
+    <a class="namn" href="/"><img src="assets/logo-mark.png" alt="" />MinCoach</a>
+    <nav class="meny"><a href="https://app.mincoach.app">Logga in</a></nav>
   </header>
 
-  <main class="guide">
+  <section class="topp">
+    <h1>Lägg MinCoach på hemskärmen</h1>
+    <p class="ingress">MinCoach finns inte i App Store. Du lägger den på hemskärmen direkt från webbläsaren. Du behöver inget konto först, och inget laddas ner.</p>
+  </section>
 
-    <section class="guide-topp">
-      <p class="section-eyebrow">Kom igång</p>
-      <h1>Lägg MinCoach på hemskärmen</h1>
-      <p class="guide-ingress">
-        <!-- Samma borttagna siffra som på startsidan: "två tryck" stämde före
-             iOS 26, och en sida som räknar tryck motsägs av stegen under den. -->
-        MinCoach finns inte i App Store. Den installeras direkt från
-        webbläsaren — inget konto först, inget att ladda ner.
-      </p>
-    </section>
+  <!-- Inne i en annan app. Instagram, TikTok och Facebook öppnar länkar i
+       en egen liten webbläsare som inte kan lägga appar på hemskärmen. Det
+       måste stå FÖRE "Öppna appen": den knappen öppnar annars appen där
+       inne, och då loggar man in på ett ställe man sedan inte kan använda. -->
+  <div class="varning topp-varning" id="varning-iapp" hidden>
+    <b>Du har öppnat länken inne i <span id="iapp-namn">en annan app</span>.</b>
+    Därifrån går det inte att lägga MinCoach på hemskärmen. Tryck på de tre prickarna i hörnet och välj att öppna sidan i <span id="iapp-webblasare">Safari</span>. Fortsätt sedan där.
+  </div>
 
-    <section class="guide-varfor">
-      <div class="varfor-inner">
-        <h2>Varför det är värt tio sekunder</h2>
-        <!-- "Inte en genväg" står först med flit. Den vanligaste
-             föreställningen är att "lägg till på hemskärmen" bara sparar en
-             länk — och stämmer det kan man lika gärna skriva adressen. Anton,
-             som byggt appen, trodde själv det. Listan under förklarar vad man
-             får; den här raden säger vad det INTE är, och utan den läses
-             listan som fördelar med ett bokmärke. -->
-        <p class="varfor-ledning">
-          <strong>Det blir inte en genväg till sidan — det blir en app.</strong>
-        </p>
-        <ul class="varfor-lista">
-          <li>
-            <strong>Du förblir inloggad.</strong>
-            I en vanlig webbläsarflik kan inloggningen försvinna. Installerad
-            ligger den kvar — du öppnar appen och är inne.
-          </li>
-          <li>
-            <strong>Helskärm, inget adressfält.</strong>
-            Mer plats åt passet och ingenting som ligger i vägen när du står
-            vid stången.
-          </li>
-          <li>
-            <strong>Egen ikon på hemskärmen.</strong>
-            Ett tryck från låsskärmen till dagens pass, precis som vilken app
-            som helst.
-          </li>
-        </ul>
-        <!-- Raden sa "det fungerar — det är bara lite mer omständligt varje
-             gång", vilket underskattar skillnaden och bekräftar precis den
-             bild vi försöker rätta. Två saker saknas på riktigt i en flik, och
-             de står nu utskrivna i stället för sammanfattade som besvär. -->
-        <p class="varfor-not">
-          Det går att köra MinCoach i webbläsaren också. Men på iPhone kan en
-          flik aldrig få notiser från coachen, och kör du i både flik och app
-          hamnar träningen på två ställen i stället för ett.
-        </p>
-      </div>
-    </section>
-
-    <!-- Steg noll. Står här för att Anton, som byggt sajten, installerade
-         fel sak på sin brors Samsung: han följde stegen medan han stod på
-         mincoach.app och fick marknadssajten på hemskärmen i stället för
-         appen. Det gick att göra fel för att "öppna appen" var en mening i
-         steg 1 med samma tyngd som "tryck på menyn", och enda knappen dit
-         låg liten uppe i hörnet. Nu är det ett eget steg före de andra,
-         med adressen att kontrollera mot. -->
-    <section class="guide-forst">
-      <div class="forst-inner">
-        <p class="forst-nr">Först</p>
-        <h2>Öppna appen innan du installerar</h2>
-        <p class="forst-text">
-          Den här sidan är vår hemsida. Appen ligger på en egen adress, och
-          det är <strong>den</strong> du ska lägga på hemskärmen. Installerar
-          du härifrån hamnar hemsidan på hemskärmen i stället.
-        </p>
-        <a href="https://app.mincoach.app" class="btn btn-primary forst-knapp">
-          Öppna appen
-        </a>
-        <p class="forst-kontroll">
-          Kolla adressfältet innan du går vidare. Det ska stå
-          <span class="forst-ratt">app.mincoach.app</span>
-          <span class="forst-fel">mincoach.app</span>
-        </p>
-      </div>
-    </section>
-
-    <section class="guide-steg">
-      <p class="guide-enhet" id="enhetsrad" hidden></p>
-
-      <div class="guide-kort-lista" id="kortlista">
-
-        <article class="guide-kort" id="kort-ios">
-          <header class="kort-topp">
-            <span class="kort-plattform">iPhone &amp; iPad</span>
-            <h2>Safari</h2>
-          </header>
-
-          <div class="kort-varning" id="varning-safari" hidden>
-            <strong>Du är inte i Safari just nu.</strong>
-            <span>
-              "Lägg till på hemskärmen" finns bara i Safari på iPhone. Tryck på
-              menyn i din webbläsare och välj <strong>Öppna i Safari</strong> —
-              fortsätt sedan här.
-            </span>
-          </div>
-
-          <ol class="guide-stegen">
-            <li>
-              <span class="steg-nr">1</span>
-              <div class="steg-text">
-                <p>Öppna appen i Safari, enligt rutan ovanför. I adressfältet ska det stå <strong>app.mincoach.app</strong>.</p>
-              </div>
-            </li>
-            <!-- iOS 26 FLYTTADE DELA-KNAPPEN. Här stod "Tryck på Dela i
-                 fältet längst ner", vilket stämde när sidan skrevs. I iOS 26:s
-                 kompakta Safari finns ingen dela-ikon i bottenraden alls — den
-                 har bakåtpil, ☰, adressen, uppdatera och flikar, och Dela
-                 ligger inne i ☰-menyn. Verifierat med skärmbilder från Antons
-                 iPhone 2026-11-30.
-
-                 Apple skriver att den som valt fliklayouten Botten eller Topp
-                 fortfarande ser ikonen direkt, så båda vägarna nämns. -->
-            <li>
-              <span class="steg-nr">2</span>
-              <div class="steg-text">
-                <p>
-                  Tryck på <strong>☰</strong> längst ner och välj
-                  <strong>Dela</strong>. Ser du dela-ikonen direkt i fältet
-                  trycker du den i stället.
-                </p>
-                <div class="knappbild knappbild-ensam">
-                  <span class="ios-knapp" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 3.2v11.3" />
-                      <path d="M8.4 6.8 12 3.2l3.6 3.6" />
-                      <path d="M7.4 10.2H5.6A1.6 1.6 0 0 0 4 11.8v7.6A1.6 1.6 0 0 0 5.6 21h12.8a1.6 1.6 0 0 0 1.6-1.6v-7.6a1.6 1.6 0 0 0-1.6-1.6h-1.8" />
-                    </svg>
-                  </span>
-                  <span class="knappbild-text">Dela-ikonen, om du har den</span>
-                </div>
-              </div>
-            </li>
-            <!-- Utan det här steget hittar ingen fram: "Lägg till på
-                 hemskärmen" ligger under den hopfällda delen av
-                 delningsrutan. Samma extrasteg som Chrome på iPhone redan
-                 krävde — sedan iOS 26 gäller det Safari också. -->
-            <li>
-              <span class="steg-nr">3</span>
-              <div class="steg-text">
-                <p>
-                  Tryck <strong>Visa mer</strong> längst ner till höger i rutan.
-                </p>
-              </div>
-            </li>
-            <li>
-              <span class="steg-nr">4</span>
-              <div class="steg-text">
-                <p>
-                  Scrolla ner i listan och välj
-                  <strong>Lägg till på hemskärmen</strong>.
-                </p>
-                <div class="ark" aria-hidden="true">
-                  <div class="ark-rad">
-                    <span>Kopiera</span>
-                    <span class="ark-ikon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="9" y="9" width="11" height="11" rx="2.5" />
-                        <path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5" />
-                      </svg>
-                    </span>
-                  </div>
-                  <div class="ark-rad ark-rad-vald">
-                    <span>Lägg till på hemskärmen</span>
-                    <span class="ark-ikon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.6" />
-                        <path d="M12 8.4v7.2M8.4 12h7.2" />
-                      </svg>
-                    </span>
-                  </div>
-                  <div class="ark-rad">
-                    <span>Lägg till bokmärke</span>
-                    <span class="ark-ikon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6.5 4h11v16l-5.5-4-5.5 4z" />
-                      </svg>
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </li>
-            <!-- "Öppna som webbapp" nämns men får inget eget steg: reglaget
-                 är PÅ som standard (verifierat i skärmbild från iPhone
-                 2026-11-30), så för nästan alla är det ingenting att göra.
-                 Men står det av lägger iOS ett vanligt bokmärke som öppnas i
-                 Safari — och då är allt det här förgäves utan att något
-                 säger ifrån. Därför en rad, inte ett steg. -->
-            <li>
-              <span class="steg-nr">5</span>
-              <div class="steg-text">
-                <p>
-                  Tryck <strong>Lägg till</strong> uppe till höger. Klart.
-                </p>
-                <p class="steg-not">
-                  I rutan står <strong>Öppna som webbapp</strong>. Den är
-                  påslagen från början — lämna den så. Stängs den av blir det
-                  ett bokmärke som öppnas i Safari i stället för en app.
-                </p>
-              </div>
-            </li>
-          </ol>
-        </article>
-
-        <article class="guide-kort" id="kort-android">
-          <header class="kort-topp">
-            <span class="kort-plattform">Android</span>
-            <h2>Chrome</h2>
-          </header>
-
-          <ol class="guide-stegen">
-            <li>
-              <span class="steg-nr">1</span>
-              <div class="steg-text">
-                <p>Öppna appen i Chrome, enligt rutan ovanför. I adressfältet ska det stå <strong>app.mincoach.app</strong>.</p>
-              </div>
-            </li>
-            <li>
-              <span class="steg-nr">2</span>
-              <div class="steg-text">
-                <p>Tryck på <strong>menyn</strong> uppe till höger.</p>
-                <div class="knappbild knappbild-ensam">
-                  <span class="android-knapp" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                      <circle cx="12" cy="5.2" r="1.75" />
-                      <circle cx="12" cy="12" r="1.75" />
-                      <circle cx="12" cy="18.8" r="1.75" />
-                    </svg>
-                  </span>
-                  <span class="knappbild-text">Tre prickar</span>
-                </div>
-              </div>
-            </li>
-            <li>
-              <span class="steg-nr">3</span>
-              <div class="steg-text">
-                <!-- Raden namnger med flit flera varianter i stället för en
-                     exakt sträng. Chrome har bytt ordval flera gånger och
-                     Samsung visar sitt eget; Anton hittade inte "Installera
-                     app" på sin brors telefon. Det som är gemensamt är
-                     ordet installera eller hemskärm. -->
-                <p>
-                  Leta efter raden med ordet <strong>installera</strong> eller
-                  <strong>hemskärm</strong>. Beroende på telefon och version
-                  står det <strong>Installera app</strong>,
-                  <strong>Installera appikon</strong> eller
-                  <strong>Lägg till på hemskärmen</strong> — samma sak.
-                </p>
-                <div class="ark ark-meny" aria-hidden="true">
-                  <div class="ark-rad">
-                    <span class="ark-ikon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="4" y="4" width="16" height="16" rx="4" />
-                        <path d="M12 8.8v6.4M8.8 12h6.4" />
-                      </svg>
-                    </span>
-                    <span>Ny flik</span>
-                  </div>
-                  <div class="ark-rad ark-rad-vald">
-                    <span class="ark-ikon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="6" y="2.8" width="12" height="18.4" rx="2.6" />
-                        <path d="M12 8.2v6M9.6 11.8 12 14.2l2.4-2.4" />
-                      </svg>
-                    </span>
-                    <span>Installera app</span>
-                  </div>
-                  <div class="ark-rad">
-                    <span class="ark-ikon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3" />
-                        <path d="M19.2 12a7.2 7.2 0 0 1-.1 1.2l1.7 1.3-1.8 3.1-2-.8a7.2 7.2 0 0 1-2 1.2l-.3 2.2h-3.6l-.3-2.2a7.2 7.2 0 0 1-2-1.2l-2 .8-1.8-3.1 1.7-1.3a7.2 7.2 0 0 1 0-2.4L4.8 9.3l1.8-3.1 2 .8a7.2 7.2 0 0 1 2-1.2l.3-2.2h3.6l.3 2.2a7.2 7.2 0 0 1 2 1.2l2-.8 1.8 3.1-1.7 1.3c.07.4.1.8.1 1.2z" />
-                      </svg>
-                    </span>
-                    <span>Inställningar</span>
-                  </div>
-                </div>
-              </div>
-            </li>
-            <li>
-              <span class="steg-nr">4</span>
-              <div class="steg-text">
-                <p>Bekräfta med <strong>Installera</strong>. Klart.</p>
-              </div>
-            </li>
-          </ol>
-        </article>
-
-        <article class="guide-kort" id="kort-dator">
-          <header class="kort-topp">
-            <span class="kort-plattform">Dator</span>
-            <h2>Ta upp den i telefonen</h2>
-          </header>
-          <div class="dator-text">
-            <p>
-              MinCoach är byggd för telefonen — den ska ligga i handen mellan
-              seten, inte på ett skrivbord.
-            </p>
-            <p>Skriv in adressen i telefonens webbläsare:</p>
-            <p class="dator-adress">app.mincoach.app</p>
-            <p class="dator-not">
-              Du kan också <a href="https://app.mincoach.app">köra den här på datorn</a> om du bara vill titta runt.
-            </p>
-          </div>
-        </article>
-
-      </div>
-
-      <button type="button" class="guide-visa-alla" id="visaalla" hidden>
-        Annan enhet?
-      </button>
-    </section>
-
-    <section class="guide-resultat">
-      <div class="resultat-inner">
-        <div class="hemskarm" aria-hidden="true">
-          <div class="hemskarm-ikon">
-            <img src="assets/logo-mark.png" alt="" />
-          </div>
-          <span class="hemskarm-namn">MinCoach</span>
-        </div>
-        <div class="resultat-text">
-          <h2>Så här ser det ut efteråt</h2>
-          <p>
-            En egen ikon bland de andra apparna. Du trycker på den och är i
-            gymmet med din coach — ingen webbläsare, ingen inloggning varje
-            gång.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="guide-krangel">
-      <h2>Om något krånglar</h2>
-      <div class="faq-list">
-        <details class="faq-item">
-          <summary>Jag hittar inte "Lägg till på hemskärmen"</summary>
-          <div class="faq-body">
-            <p>Då är du nästan säkert inte i Safari. På iPhone finns valet bara där — Chrome och Firefox på iPhone har det inte.</p>
-            <p>Är du i Safari: scrolla ner i listan. Det ligger en bit ner, under raden med appar.</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Jag öppnade länken från Instagram eller Facebook</summary>
-          <div class="faq-body">
-            <p>De öppnar länkar i en egen liten webbläsare som inte kan installera appar.</p>
-            <p>Tryck på de tre prickarna i hörnet och välj <strong>Öppna i Safari</strong> (eller Chrome på Android). Sedan fungerar stegen ovan.</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Jag hittar inte "Installera app" i menyn</summary>
-          <div class="faq-body">
-            <p>
-              Ordvalet skiljer sig mellan telefoner och versioner. Leta efter
-              <strong>Installera appikon</strong> eller
-              <strong>Lägg till på hemskärmen</strong> — det är samma sak.
-            </p>
-            <p>Använder du Samsung Internet: menyn nere till höger, sedan <strong>Lägg till sida på</strong> och <strong>Hemskärm</strong>.</p>
-            <p>
-              Hittar du ingen av dem alls står du förmodligen på fel adress.
-              Raden ska bara dyka upp på <strong>app.mincoach.app</strong>,
-              inte på den här sidan.
-            </p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Måste jag installera för att testa?</summary>
-          <div class="faq-body">
-            <p>Nej. MinCoach fungerar direkt i webbläsaren.</p>
-            <p>Men du loggas ut oftare, adressfältet tar plats, och den känns som en sajt i stället för en app. Installerad är den en app.</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Tar den plats i telefonen?</summary>
-          <div class="faq-body">
-            <p>Knappt något. Det laddas inte ner något paket — ikonen pekar på MinCoach, och appen uppdaterar sig själv.</p>
-          </div>
-        </details>
-      </div>
-    </section>
-
-    <section class="cta-band">
-      <h2>Redo?</h2>
-      <a href="https://app.mincoach.app" class="btn btn-primary">Öppna MinCoach</a>
-      <p class="cta-not">Gratis under betan.</p>
-    </section>
-
-  </main>
-
-  <footer class="footer">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <img src="assets/logo-mark.png" alt="" class="logo-mark" />
-        <div>
-          <p class="footer-title">MinCoach</p>
-          <p class="footer-tagline">Din personliga AI-coach för gymträning.</p>
-        </div>
-      </div>
-      <a href="mailto:support@mincoach.app" class="footer-contact">support@mincoach.app</a>
+  <!-- Steg noll. Följer man stegen härifrån hamnar hemsidan på hemskärmen
+       i stället för appen. Därför ett eget steg före de andra, med
+       adressen att kontrollera mot. -->
+  <section class="kort forst">
+    <p class="platt">Först</p>
+    <h2>Öppna appen</h2>
+    <p>Den här sidan är vår hemsida. Appen ligger på en egen adress, och det är den du ska lägga på hemskärmen. Gör du det härifrån hamnar hemsidan där i stället.</p>
+    <a class="knapp" href="https://app.mincoach.app">Öppna appen</a>
+    <p class="kontroll">Kolla adressfältet innan du går vidare.</p>
+    <div class="adresser">
+      <span class="adress ratt"><i>✓</i>app.mincoach.app</span>
+      <span class="adress fel"><i>✕</i>mincoach.app</span>
     </div>
-    <p class="footer-copy">© 2026 MinCoach. Alla rättigheter förbehållna.</p>
+  </section>
+
+  <p class="enhet" id="enhetsrad" hidden></p>
+  <div id="kortlista">
+    <article class="kort enhetskort" id="kort-ios">
+      <p class="platt">iPhone och iPad</p>
+      <h2 id="ios-namn">Safari</h2>
+      <ol class="stegen">
+        <li><span class="nr">1</span><div class="stegtext">
+          <p>Öppna appen med knappen ovanför. I adressfältet ska det stå <b>app.mincoach.app</b>.</p>
+        </div></li>
+        <li><span class="nr">2</span><div class="stegtext">
+          <p id="ios-dela">Tryck på <b>☰</b> längst ner och välj <b>Dela</b>. Ser du dela-ikonen direkt i fältet trycker du på den i stället.</p>
+          <div class="knappbild" id="ios-dela-bild">
+            <span class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2v11.3" /><path d="M8.4 6.8 12 3.2l3.6 3.6" /><path d="M7.4 10.2H5.6A1.6 1.6 0 0 0 4 11.8v7.6A1.6 1.6 0 0 0 5.6 21h12.8a1.6 1.6 0 0 0 1.6-1.6v-7.6a1.6 1.6 0 0 0-1.6-1.6h-1.8" /></svg></span>
+            <span id="ios-dela-bildtext">Dela-ikonen, om du har den</span>
+          </div>
+        </div></li>
+        <li id="ios-visa-mer"><span class="nr">3</span><div class="stegtext">
+          <p>Tryck på <b>Visa mer</b> längst ner till höger i rutan.</p>
+        </div></li>
+        <li><span class="nr">4</span><div class="stegtext">
+          <p>Scrolla ner i listan och välj <b>Lägg till på hemskärmen</b>.</p>
+          <div class="ark" aria-hidden="true">
+            <div class="ark-rad"><span>Kopiera</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5" /><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5" /></svg></div>
+            <div class="ark-rad vald"><span>Lägg till på hemskärmen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.6" /><path d="M12 8.4v7.2M8.4 12h7.2" /></svg></div>
+            <div class="ark-rad"><span>Lägg till bokmärke</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4h11v16l-5.5-4-5.5 4z" /></svg></div>
+          </div>
+        </div></li>
+        <li><span class="nr">5</span><div class="stegtext">
+          <p>Tryck på <b>Lägg till</b> uppe till höger. Klart.</p>
+          <p class="not">I rutan står <b>Öppna som webbapp</b>. Den är påslagen från början, så låt den vara. Stängs den av blir det ett bokmärke som öppnas i webbläsaren i stället för en app.</p>
+        </div></li>
+      </ol>
+    </article>
+
+    <article class="kort enhetskort" id="kort-android">
+      <p class="platt">Android</p>
+      <h2>Chrome</h2>
+      <ol class="stegen">
+        <li><span class="nr">1</span><div class="stegtext">
+          <p>Öppna appen i Chrome, med knappen ovanför. I adressfältet ska det stå <b>app.mincoach.app</b>.</p>
+        </div></li>
+        <li><span class="nr">2</span><div class="stegtext">
+          <p>Tryck på <b>menyn</b> uppe till höger.</p>
+          <div class="knappbild">
+            <span class="ikon android" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.2" r="1.75" /><circle cx="12" cy="12" r="1.75" /><circle cx="12" cy="18.8" r="1.75" /></svg></span>
+            <span>Tre prickar</span>
+          </div>
+        </div></li>
+        <li><span class="nr">3</span><div class="stegtext">
+          <p>Leta efter raden med ordet <b>installera</b> eller <b>hemskärm</b>. Beroende på telefon står det <b>Installera app</b>, <b>Installera appikon</b> eller <b>Lägg till på hemskärmen</b>. Alla betyder samma sak.</p>
+          <div class="ark meny-ark" aria-hidden="true">
+            <div class="ark-rad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M12 8.8v6.4M8.8 12h6.4" /></svg><span>Ny flik</span></div>
+            <div class="ark-rad vald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.8" width="12" height="18.4" rx="2.6" /><path d="M12 8.2v6M9.6 11.8 12 14.2l2.4-2.4" /></svg><span>Installera app</span></div>
+            <div class="ark-rad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.2 12a7.2 7.2 0 0 1-.1 1.2l1.7 1.3-1.8 3.1-2-.8a7.2 7.2 0 0 1-2 1.2l-.3 2.2h-3.6l-.3-2.2a7.2 7.2 0 0 1-2-1.2l-2 .8-1.8-3.1 1.7-1.3a7.2 7.2 0 0 1 0-2.4L4.8 9.3l1.8-3.1 2 .8a7.2 7.2 0 0 1 2-1.2l.3-2.2h3.6l.3 2.2a7.2 7.2 0 0 1 2 1.2l2-.8 1.8 3.1-1.7 1.3c.07.4.1.8.1 1.2z" /></svg><span>Inställningar</span></div>
+          </div>
+        </div></li>
+        <li><span class="nr">4</span><div class="stegtext">
+          <p>Bekräfta med <b>Installera</b>. Klart.</p>
+        </div></li>
+      </ol>
+    </article>
+
+    <article class="kort enhetskort" id="kort-dator">
+      <p class="platt">Dator</p>
+      <h2>Ta fram telefonen</h2>
+      <p>MinCoach är gjord för telefonen. Den ska ligga i handen mellan seten. Skriv in adressen i telefonens webbläsare:</p>
+      <p class="adress-stor">app.mincoach.app</p>
+      <p>Vill du bara titta runt kan du <a class="lank" href="https://app.mincoach.app">öppna den på datorn</a>.</p>
+    </article>
+  </div>
+  <button type="button" class="annan" id="visaalla" hidden>Annan telefon?</button>
+
+  <section class="del efterat">
+    <div class="hemskarm" aria-hidden="true"><img src="assets/logo-mark.png" alt="" /><span>MinCoach</span></div>
+    <h2>Så blir det efteråt</h2>
+    <p class="text">En egen ikon bland dina andra appar. Tryck på den, så är du inne. Det blir en riktig app, inte en genväg till en sida.</p>
+    <ul class="fordelar">
+      <li><b>Du förblir inloggad.</b>I en vanlig webbläsarflik kan inloggningen försvinna. Installerad ligger den kvar.</li>
+      <li><b>Hela skärmen är din.</b>Inget adressfält som tar plats när du står vid stången.</li>
+      <li><b>Ett tryck till dagens pass.</b>Ikonen ligger där dina andra appar ligger.</li>
+    </ul>
+    <p class="not">Det går att använda MinCoach i webbläsaren också. Men på iPhone kan en flik aldrig få notiser, och använder du både flik och app hamnar träningen på två ställen.</p>
+  </section>
+
+  <section class="del krangel">
+    <h2>Om något krånglar</h2>
+    <div class="lista">
+      <details><summary>Jag öppnade länken i Instagram eller TikTok</summary><div class="svarstext">
+        <p>De öppnar länkar i en egen liten webbläsare, och därifrån går det inte att lägga appar på hemskärmen. Samma sak i Facebook och Snapchat.</p>
+        <p>Tryck på de tre prickarna i hörnet och välj att öppna sidan i Safari, eller i Chrome på Android. Sedan fungerar stegen ovanför.</p>
+      </div></details>
+      <details><summary>Jag hittar inte Lägg till på hemskärmen</summary><div class="svarstext">
+        <p>Det ligger gömt. Tryck på <b>Visa mer</b> längst ner i rutan som kommer upp när du tryckt på Dela, och scrolla sedan ner i listan.</p>
+      </div></details>
+      <details><summary>Jag hittar inte Installera app i menyn</summary><div class="svarstext">
+        <p>Ordet skiljer sig mellan telefoner. Leta efter <b>Installera appikon</b> eller <b>Lägg till på hemskärmen</b>, det är samma sak.</p>
+        <p>Har du Samsung Internet: menyn nere till höger, sedan <b>Lägg till sida på</b> och <b>Hemskärm</b>.</p>
+        <p>Hittar du ingen av dem, kolla att det står <b>app.mincoach.app</b> i adressfältet. <b>Installera app</b> finns bara där, inte på den här sidan.</p>
+      </div></details>
+      <details><summary>Måste jag installera för att testa?</summary><div class="svarstext">
+        <p>Nej, MinCoach fungerar direkt i webbläsaren. Men då loggas du ut oftare, och adressfältet tar plats.</p>
+      </div></details>
+      <details><summary>Tar den plats i telefonen?</summary><div class="svarstext">
+        <p>Nästan ingen. Inget paket laddas ner. Ikonen pekar på MinCoach, och appen uppdaterar sig själv.</p>
+      </div></details>
+    </div>
+  </section>
+
+  <section class="del sist">
+    <a class="knapp" href="https://app.mincoach.app">Öppna appen</a>
+    <p class="under-knapp">Gratis under betan.</p>
+  </section>
+
+  <footer class="fot">
+    <span>MinCoach drivs av Laurell Creations AB.</span>
+    <a class="lank" href="mailto:support@mincoach.app" style="justify-self: start">support@mincoach.app</a>
   </footer>
+</div>
+<script>
+  // Visar kortet för telefonen man står med. Utan skript visas alla tre,
+  // så ingen blir utelåst om det inte kör.
+  (function () {
+    var ua = navigator.userAgent || "";
+    function har(s) { return ua.indexOf(s) !== -1; }
+    var ios = har("iPhone") || har("iPad") || har("iPod") ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var android = har("Android");
 
-  <script>
-    // Visar kortet för telefonen man står med, inte alla tre. Utan JS visas
-    // alla — ingen blir utelåst av att skriptet inte kör.
-    (function () {
-      var ua = navigator.userAgent || "";
-      function har(s) { return ua.indexOf(s) !== -1; }
+    var vilken = ios ? "ios" : (android ? "android" : "dator");
+    var namn = ios ? "en iPhone" : (android ? "Android" : "en dator");
 
-      var ios = har("iPhone") || har("iPad") || har("iPod") ||
-        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      var android = har("Android");
+    var kort = document.getElementById("kort-" + vilken);
+    var lista = document.getElementById("kortlista");
+    if (!kort || !lista) return;
 
-      // De två vanligaste sätten att fastna: fel webbläsare på iPhone, eller
-      // en länk öppnad inuti Instagram/Facebook. Båda saknar valet helt.
-      var annanWebblasare = har("CriOS") || har("FxiOS") || har("EdgiOS") || har("OPiOS");
-      var iAppWebblasare = har("FBAN") || har("FBAV") || har("Instagram") ||
-        har("Snapchat") || har("Line/") || har("Twitter");
+    document.body.classList.add("har-js");
+    kort.classList.add("din");
+    lista.insertBefore(kort, lista.firstChild);
 
-      var vilken = ios ? "ios" : (android ? "android" : "dator");
-      var namn = ios ? "iPhone" : (android ? "Android" : "en dator");
+    var rad = document.getElementById("enhetsrad");
+    rad.textContent = "Du är på " + namn + ". Så här gör du:";
+    rad.hidden = false;
 
-      var kort = document.getElementById("kort-" + vilken);
-      var lista = document.getElementById("kortlista");
-      if (!kort || !lista) return;
+    // Länken öppnad inne i en annan app. Deras webbläsare kan inte lägga
+    // appar på hemskärmen, varken på iPhone eller Android. TikTok känns
+    // igen på musical_ly eller BytedanceWebview. Messenger prövas före
+    // Facebook, eftersom den också bär FBAN.
+    var iapp =
+      har("Instagram") ? "Instagram" :
+      har("musical_ly") || har("BytedanceWebview") ? "TikTok" :
+      har("MessengerForiOS") || har("Orca-Android") ? "Messenger" :
+      har("FBAN") || har("FBAV") || har("FB_IAB") ? "Facebook" :
+      har("Snapchat") ? "Snapchat" :
+      har("Line/") ? "Line" :
+      har("Twitter") ? "X" : "";
+    if (iapp && (ios || android)) {
+      document.getElementById("iapp-namn").textContent = iapp;
+      document.getElementById("iapp-webblasare").textContent = ios ? "Safari" : "Chrome";
+      document.getElementById("varning-iapp").hidden = false;
+    }
 
-      document.body.classList.add("har-js");
-      kort.classList.add("ar-din");
-      lista.insertBefore(kort, lista.firstChild);
-
-      var rad = document.getElementById("enhetsrad");
-      if (rad) {
-        rad.textContent = "Du är på " + namn + ". Så här gör du:";
-        rad.hidden = false;
+    // Andra webbläsare på iPhone kan också lägga till på hemskärmen, sedan
+    // iOS 16.4. Det som skiljer är steg två, och Firefox, Edge och Opera har
+    // inget Visa mer. Samma besked som appen ger (InstallationsSteg.tsx).
+    var webblasare =
+      har("CriOS") ? "chrome" : har("FxiOS") ? "firefox" :
+      har("EdgiOS") ? "edge" : har("OPiOS") ? "opera" : "safari";
+    if (ios && !iapp && webblasare !== "safari") {
+      document.getElementById("ios-namn").textContent =
+        { chrome: "Chrome", firefox: "Firefox", edge: "Edge", opera: "Opera" }[webblasare] || "Din webbläsare";
+      if (webblasare === "chrome") {
+        document.getElementById("ios-dela").innerHTML = "Tryck på dela-ikonen <b>uppe till höger</b> i adressfältet.";
+        document.getElementById("ios-dela-bildtext").textContent = "Dela-ikonen";
+      } else {
+        document.getElementById("ios-dela").innerHTML = "Öppna webbläsarens meny och välj <b>Dela</b>.";
+        document.getElementById("ios-dela-bild").hidden = true;
+        document.getElementById("ios-visa-mer").hidden = true;
       }
+      var nr = 0;
+      document.querySelectorAll("#kort-ios .stegen > li").forEach(function (li) {
+        if (!li.hidden) li.querySelector(".nr").textContent = String(++nr);
+      });
+    }
 
-      if (ios && (annanWebblasare || iAppWebblasare)) {
-        var varning = document.getElementById("varning-safari");
-        if (varning) varning.hidden = false;
-      }
-
-      var knapp = document.getElementById("visaalla");
-      if (knapp) {
-        knapp.hidden = false;
-        knapp.addEventListener("click", function () {
-          document.body.classList.remove("har-js");
-          knapp.hidden = true;
-        });
-      }
-    })();
-  </script>
-
+    var knapp = document.getElementById("visaalla");
+    knapp.hidden = false;
+    knapp.addEventListener("click", function () {
+      document.body.classList.remove("har-js");
+      knapp.hidden = true;
+    });
+  })();
+</script>
 </body>
 </html>

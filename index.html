@@ -3,269 +3,386 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>MinCoach — Din AI-coach i gymmet</title>
-<meta name="description" content="MinCoach är en AI-coach för gymträning. Skräddarsytt schema, coachning i realtid under passet, och koll på din utveckling — rakt i fickan." />
+<title>MinCoach – AI-coach för gymmet</title>
+<meta name="description" content="MinCoach är en app med en AI-coach för gymmet. Den gör ditt schema, ser varje set du skriver in och säger vad nästa set ska bli." />
+<meta name="theme-color" content="#f3eee4" />
+<!-- Kortet som syns när någon skickar länken i Messenger, iMessage eller
+     Snapchat. Bildadressen måste vara hel (https://...), annars visar
+     flera appar ingen bild alls. -->
+<meta property="og:title" content="MinCoach – AI-coach för gymmet" />
+<meta property="og:description" content="Du gör setet. Coachen säger vad nästa ska bli." />
+<meta property="og:image" content="https://mincoach.app/dela.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://mincoach.app/" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="assets/favicon.png" />
-<link rel="stylesheet" href="styles.css" />
+<link rel="preload" href="assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+<!-- Typsnittet är appens egen Inter. Tider och kurvor är appens
+     (app/lib/motion.ts i appen). -->
+<style>
+  @font-face {
+    font-family: "Inter";
+    src: url("assets/inter-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root {
+    --krita: #f3eee4;
+    --krita-2: #e9e2d5;
+    --black: #1f1a15;
+    --blyerts: #6b6257;
+    --linje: rgba(31, 26, 21, 0.12);
+    --app: #0b1018;
+    --coach: #2f6df6;
+    --svar: 150ms;
+    --byte: 200ms;
+    --rorelse: cubic-bezier(0.22, 1, 0.36, 1);
+    --kant: 24px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--krita); color: var(--black);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 17px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  p { margin: 0; text-wrap: pretty; }
+  h1, h2, h3, .svar { text-wrap: balance; }
+  .hel { white-space: nowrap; }
+  .sida { max-width: 1120px; margin: 0 auto; }
+
+  /* Tryck: appens svar. Breda ytor trycks ihop, smala dimmar. */
+  .knapp { transition: transform var(--svar) var(--rorelse), background-color var(--byte) ease-out; }
+  .knapp:active { transform: scale(0.98); }
+  .lank, .meny a, .namn, .prick, .pil, summary { transition: opacity var(--svar) ease-out; }
+  .lank:active, .meny a:active, .namn:active, .prick:active, .pil:active, summary:active { opacity: 0.6; }
+  :focus-visible { outline: 2px solid var(--black); outline-offset: 3px; border-radius: 8px; }
+
+  /* Huvudet */
+  .huvud { display: flex; align-items: center; justify-content: space-between; padding: 6px var(--kant); }
+  .namn { display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 650; font-size: 17px; letter-spacing: -0.01em; }
+  .namn img { width: 30px; height: 30px; border-radius: 8px; }
+  .meny { display: flex; gap: 4px; }
+  .meny a { display: flex; align-items: center; min-height: 48px; padding: 0 0 0 16px; font-size: 16px; color: var(--blyerts); }
+  .meny .bara-dator { display: none; }
+
+  /* Första skärmen */
+  .hero { padding: 24px var(--kant) 0; }
+  h1 { margin: 0; font-size: 38px; line-height: 1.06; letter-spacing: -0.032em; font-weight: 700; }
+  .ingress { margin-top: 16px; font-size: 18px; line-height: 1.5; color: var(--blyerts); max-width: 34ch; }
+  .knapp {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 54px; padding: 0 32px; border-radius: 999px; border: 0;
+    background: var(--black); color: var(--krita);
+    font: inherit; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; cursor: pointer;
+  }
+  .handling { margin-top: 24px; }
+  .handling .knapp, .del .knapp { width: 100%; }
+  .under-knapp { margin-top: 12px; font-size: 15px; line-height: 1.45; color: var(--blyerts); text-align: center; }
+
+  /* Bilderna: en stor skärm åt gången och prickar under, som i appens
+     lugna läge. Nästa bild sticker fram i kanten. Utan den var fem små
+     prickar det enda som visade att det fanns fler än en. */
+  .visning { margin-top: 40px; }
+  .svep {
+    --bredd: min(80vw, 330px); --glipa: 12px;
+    display: flex; gap: var(--glipa); overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .svep::-webkit-scrollbar { display: none; }
+  /* Tom yta före första och efter sista bilden, så att varje bild kan stå
+     mitt i. Inte padding: Safari räknar inte alltid med utfyllnaden i
+     slutet av en rad som rullar. */
+  .svep::before, .svep::after { content: ""; flex: none; width: calc((100% - var(--bredd)) / 2 - var(--glipa)); }
+  .bild { flex: none; width: var(--bredd); margin: 0; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; }
+  .skarm {
+    position: relative; width: 100%; aspect-ratio: 1 / 2; border-radius: 28px; overflow: hidden;
+    background: var(--app); box-shadow: 0 24px 44px -26px rgba(31, 26, 21, 0.6);
+  }
+  /* Skärmbilderna är hela iPhone-skärmar, 1000 × 2167. Rutan är 1:2 och
+     bilden lite högre, så 7,7 % av höjden blir över. 70 % av överskottet
+     läggs ovanför: statusraden (klockan, batteriet) hamnar utanför, och
+     resten tas från den tomma botten. */
+  .skarm img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
+  .skarm.ljus { background: var(--krita); box-shadow: 0 0 0 1px rgba(31, 26, 21, 0.08), 0 24px 44px -26px rgba(31, 26, 21, 0.45); }
+  .bild figcaption { width: 100%; margin-top: 16px; text-align: center; font-size: 15px; line-height: 1.4; color: var(--blyerts); text-wrap: balance; }
+  /* Bara bilden man står på visar sin text. Grannarnas texter stack
+     annars fram som avklippta ordbitar i kanterna. Utan skript syns alla. */
+  .bild figcaption { transition: opacity var(--byte) ease-out; }
+  .har-js .bild:not(.nu) figcaption { opacity: 0; }
+  .bild figcaption b { display: block; margin-bottom: 2px; color: var(--black); font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+  .prickar { display: flex; justify-content: center; align-items: center; margin-top: 6px; }
+  .prick { width: 12px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .prick::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(31, 26, 21, 0.2); transition: background-color var(--byte) ease-out; }
+  .prick[aria-current="true"]::before { background: var(--black); }
+  .pil { display: none; }
+
+  /* Delarna skiljs av mellanrum, inte av linjer. */
+  .del { margin-top: 96px; padding: 0 var(--kant); }
+  h2 { margin: 0; font-size: 28px; line-height: 1.12; letter-spacing: -0.025em; font-weight: 700; }
+  h3 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.015em; font-weight: 650; }
+  .text { margin-top: 12px; color: var(--blyerts); max-width: 36ch; }
+
+  /* Vad coachen gör, och vad du väljer själv */
+  .vem-gor-vad { display: grid; gap: 48px; }
+  .punkter { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .punkter li { display: flex; align-items: flex-start; gap: 14px; }
+  .punkter li::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 10px; border-radius: 50%; background: var(--black); }
+  .punkter.coachens li::before { background: var(--coach); }
+
+  /* Ett riktigt svar ur appen */
+  .kalla { margin-bottom: 24px; font-size: 15px; color: var(--blyerts); }
+  .vem { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--blyerts); }
+  .vem i { width: 6px; height: 6px; border-radius: 50%; background: var(--coach); }
+  .fraga { margin-top: 6px; font-size: 20px; line-height: 1.35; font-weight: 600; }
+  .vem.coachen { margin-top: 28px; }
+  .svar { margin-top: 6px; font-size: 32px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 700; }
+  .resten { margin-top: 12px; color: var(--blyerts); max-width: 36ch; }
+
+  /* Kom igång */
+  .steg { margin: 24px 0 0; padding: 0; list-style: none; counter-reset: steg; display: grid; gap: 20px; }
+  .steg li { counter-increment: steg; display: flex; gap: 16px; color: var(--blyerts); }
+  .steg li::before {
+    content: counter(steg); flex: none; width: 28px; height: 28px; margin-top: -1px; border-radius: 50%;
+    background: var(--krita-2); color: var(--black); font-size: 14px; font-weight: 650;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steg b { color: var(--black); font-weight: 600; }
+  .del .knapp { margin-top: 32px; }
+
+  /* Frågor */
+  .fragor .lista { margin-top: 16px; }
+  details { padding: 2px 0; }
+  summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 14px 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: "+"; flex: none; font-size: 24px; font-weight: 300; line-height: 1; color: var(--blyerts);
+    transition: transform var(--byte) var(--rorelse);
+  }
+  details[open] summary::after { transform: rotate(45deg); }
+  details .svarstext { padding: 0 32px 16px 0; color: var(--blyerts); display: grid; gap: 10px; }
+  .lank { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: rgba(31, 26, 21, 0.35); color: var(--black); }
+
+  /* Foten */
+  .fot { margin-top: 96px; padding: 0 var(--kant) 48px; font-size: 15px; color: var(--blyerts); display: grid; gap: 4px; }
+
+  @media (hover: hover) {
+    .knapp:hover { background: #2e2620; }
+    .lank:hover { text-decoration-color: var(--black); }
+    .pil:hover { background: var(--krita-2); }
+  }
+
+  /* Datorn: texten till vänster, samma stora bild till höger. */
+  @media (min-width: 900px) {
+    :root { --kant: 48px; }
+    .huvud { padding-top: 16px; }
+    .meny .bara-dator { display: flex; }
+    .meny a { padding-left: 28px; }
+    .forsta { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 56px; align-items: center; padding: 24px var(--kant) 0; }
+    .hero { padding: 0; }
+    h1 { font-size: 64px; }
+    .ingress { margin-top: 22px; font-size: 20px; max-width: 40ch; }
+    .handling { display: flex; align-items: center; gap: 20px; margin-top: 32px; }
+    .handling .knapp, .del .knapp { width: auto; }
+    .under-knapp { margin: 0; text-align: left; max-width: 30ch; }
+    .visning { margin-top: 0; }
+    .svep { --bredd: 310px; }
+    .pil { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0 12px; border-radius: 50%; border: 1px solid var(--linje); background: transparent; color: var(--black); font-size: 18px; cursor: pointer; }
+    .del { margin-top: 144px; }
+    .del > * { max-width: 680px; }
+    .vem-gor-vad { grid-template-columns: 1fr 1fr; gap: 56px; }
+    h2 { font-size: 36px; }
+    .svar { font-size: 48px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { transition-duration: 0ms !important; }
+  }
+</style>
 </head>
 <body>
-
-  <header class="nav">
-    <div class="nav-inner">
-      <a href="#" class="logo">
-        <img src="assets/logo-mark.png" alt="" class="logo-mark" />
-        MinCoach
-        <span class="beta-pill">Beta</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#funktioner">Funktioner</a>
-        <a href="#skarmdumpar">Så fungerar det</a>
-        <a href="installera.html">Installera</a>
-        <a href="#fragor">Frågor</a>
-      </nav>
-      <a href="installera.html" class="btn btn-primary btn-small">Testa MinCoach</a>
-    </div>
+<div class="sida">
+  <header class="huvud">
+    <a class="namn" href="#"><img src="assets/logo-mark.png" alt="" />MinCoach</a>
+    <nav class="meny">
+      <a class="bara-dator" href="#fragor">Frågor</a>
+      <a href="https://app.mincoach.app">Logga in</a>
+    </nav>
   </header>
 
-  <main>
-
+  <div class="forsta">
     <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Din personliga AI-coach</p>
-        <h1>Gymträning.<br />Fast med en coach<br />i fickan.</h1>
-        <p class="hero-sub">
-          MinCoach bygger ditt schema, står bredvid dig under passet och
-          hjälper dig hålla i utvecklingen — utan att du behöver tänka på det själv.
-        </p>
-        <div class="hero-actions">
-          <a href="installera.html" class="btn btn-primary">Testa gratis</a>
-          <a href="#skarmdumpar" class="btn btn-secondary">Se hur det fungerar</a>
-        </div>
-        <p class="hero-trust">Gratis under betan.</p>
-      </div>
-
-      <div class="hero-visual" aria-hidden="true">
-        <div class="phone phone-lg">
-          <div class="phone-notch"></div>
-          <div class="screen screen-real">
-            <img src="assets/screenshots/hero-lobby.jpg" alt="MinCoach lobby: coachen hälsar, elva veckor i rad och senaste 28 dagarna sammanfattade" />
-          </div>
-        </div>
+      <h1>Du gör setet.<br />Coachen säger vad nästa ska bli.</h1>
+      <p class="ingress">MinCoach är en app med en <span class="hel">AI-coach</span>. Den gör ditt schema och minns varje set du skriver in.</p>
+      <div class="handling">
+        <a class="knapp" id="testa" href="https://app.mincoach.app">Testa MinCoach</a>
+        <p class="under-knapp">Gratis under betan. Den finns inte i App Store, du öppnar den direkt i webbläsaren.</p>
       </div>
     </section>
 
-    <section id="funktioner" class="features">
-      <div class="feature">
-        <h3>Skräddarsytt schema</h3>
-        <p>Träningspass anpassade efter dina mål, ditt gym och din nivå. Justeras löpande med progressionen.</p>
-      </div>
-      <div class="feature">
-        <h3>Coachen i fickan</h3>
-        <p>Din coach guidar dig före, under och efter passet. Reagerar på seten, inte bara siffrorna.</p>
-      </div>
-      <div class="feature">
-        <h3>Följ din utveckling</h3>
-        <p>Koll på pass, lyft, tid och personliga rekord. Se framsteget svart på vitt.</p>
-      </div>
-    </section>
-
-    <section id="skarmdumpar" class="showcase">
-      <p class="section-eyebrow">Designad för gymmare</p>
-      <h2>Allt du behöver. På ett ställe.</h2>
-
-      <div class="showcase-grid">
-        <figure class="showcase-item">
-          <div class="phone phone-sm">
-            <div class="phone-notch"></div>
-            <div class="screen screen-mini screen-real">
-              <img src="assets/screenshots/ai-coach.jpg" alt="Coachen väljer nästa vikt mitt i passet och minns vad maskinen maxar på ett annat gym" />
-            </div>
-          </div>
-          <figcaption>AI-coach</figcaption>
+    <section class="visning" aria-label="Skärmar ur appen">
+      <div class="svep" id="svep">
+        <figure class="bild">
+          <div class="skarm"><img src="assets/screenshots/passet.webp" alt="Passet i appen: coachen svarar på ett set i hantelpress och säger vad nästa set ska bli." /></div>
+          <figcaption><b>Under passet</b>Coachen svarar på setet du just gjorde.</figcaption>
         </figure>
-
-        <figure class="showcase-item">
-          <div class="phone phone-sm">
-            <div class="phone-notch"></div>
-            <div class="screen screen-mini screen-real">
-              <img src="assets/screenshots/schema.jpg" alt="Dagens pass med val av upplägg, gym och övningslista" />
-            </div>
-          </div>
-          <figcaption>Träningsschema</figcaption>
+        <figure class="bild">
+          <div class="skarm ljus"><img src="assets/screenshots/dagens-pass-ljust.webp" loading="lazy" alt="Dagens pass i appen, i ljust läge: välj pass, byt gym eller gör ett eget pass." /></div>
+          <figcaption><b>Du bestämmer</b>Byt pass eller gym när du vill.</figcaption>
         </figure>
-
-        <figure class="showcase-item">
-          <div class="phone phone-sm">
-            <div class="phone-notch"></div>
-            <div class="screen screen-mini screen-real">
-              <img src="assets/screenshots/muskelkarta.jpg" alt="Övningsinfo för rumänska marklyft med muskelkarta fram och bak" />
-            </div>
-          </div>
-          <figcaption>Muskelkarta</figcaption>
+        <figure class="bild">
+          <div class="skarm"><img src="assets/screenshots/lobbyn.webp" loading="lazy" alt="Appens startskärm: coachen tar upp de senaste passen och visar nästa pass." /></div>
+          <figcaption><b>Mellan passen</b>Coachen vet hur dina senaste pass gick.</figcaption>
         </figure>
-
-        <figure class="showcase-item">
-          <div class="phone phone-sm">
-            <div class="phone-notch"></div>
-            <div class="screen screen-mini screen-real">
-              <img src="assets/screenshots/sammanfattning.jpg" alt="Sammanfattning efter passet: 38 minuter, 12 set, 5,5 ton och vad vi tar med oss" />
-            </div>
-          </div>
-          <figcaption>Efter passet</figcaption>
+        <figure class="bild">
+          <div class="skarm"><img src="assets/screenshots/personbastan.webp" loading="lazy" alt="Personbästan: 37 procent starkare sedan start, senaste rekordet 170 kilo gånger 10 i benpress." /></div>
+          <figcaption><b>Personbästan</b>Se hur mycket starkare du blivit.</figcaption>
+        </figure>
+        <figure class="bild">
+          <div class="skarm"><img src="assets/screenshots/ovningar.webp" loading="lazy" alt="Övningar: kroppen fram och bak, färgad efter träningen." /></div>
+          <figcaption><b>Musklerna</b>Se vilka muskler du tränat mest.</figcaption>
         </figure>
       </div>
-    </section>
-
-    <section class="omdome">
-      <figure class="omdome-inner">
-        <blockquote>
-          <p>"Så den visste min begränsning bättre än mig"</p>
-        </blockquote>
-        <figcaption>
-          <span class="omdome-namn">Adrian</span>
-          <span class="omdome-roll">betatestare sedan oktober</span>
-        </figcaption>
-        <p class="omdome-bakgrund">
-          Adrian körde 5 kg på framåtlyft. Coachen sa att det var för lätt och
-          föreslog 7,5. Han ville ta 10 — det gick inte.
-        </p>
-      </figure>
-    </section>
-
-    <section id="installera" class="install-hanvisning">
-      <p class="section-eyebrow">Kom igång på 1 minut</p>
-      <h2>MinCoach installeras från webbläsaren</h2>
-      <p>
-        <!-- "två tryck" stod här och var sant när sidan skrevs. iOS 26 lade
-             till ett menysteg och ett "Visa mer", så det är fyra nu. Siffran
-             är borttagen i stället för utbytt: den åldras med varje
-             iOS-version, och ett löfte om antal tryck är det enda i meningen
-             som kan bli fel. -->
-        Den finns inte i App Store. Du lägger den på hemskärmen direkt från
-        telefonen, och sedan ligger den bland dina andra appar.
-      </p>
-      <a href="installera.html" class="btn btn-primary">Visa hur jag installerar</a>
-    </section>
-
-    <section class="friskvard">
-      <div class="friskvard-inner">
-        <p class="section-eyebrow">Bra att veta</p>
-        <h2>Betala med friskvårdsbidraget</h2>
-        <p>
-          Skatteverket räknar internetbaserade träningsprogram till skattefri
-          friskvård. När betalversionen släpps får du ett kvitto att lämna till
-          din arbetsgivare — och ett år med MinCoach ryms med god marginal
-          under taket på 5&nbsp;000 kronor.
-        </p>
-        <p class="friskvard-note">
-          Det är din arbetsgivare som bestämmer vad bidraget får användas till.
-        </p>
+      <div class="prickar">
+        <button type="button" class="pil" data-steg="-1" aria-label="Föregående">‹</button>
+        <button type="button" class="prick" aria-label="Under passet" aria-current="true"></button>
+        <button type="button" class="prick" aria-label="Du bestämmer" aria-current="false"></button>
+        <button type="button" class="prick" aria-label="Mellan passen" aria-current="false"></button>
+        <button type="button" class="prick" aria-label="Personbästan" aria-current="false"></button>
+        <button type="button" class="prick" aria-label="Musklerna" aria-current="false"></button>
+        <button type="button" class="pil" data-steg="1" aria-label="Nästa">›</button>
       </div>
     </section>
+  </div>
 
-    <section id="fragor" class="faq">
-      <p class="section-eyebrow">Vanliga frågor</p>
-      <h2>Det du undrar.</h2>
-
-      <div class="faq-list">
-        <details class="faq-item">
-          <summary>Vad är MinCoach?</summary>
-          <div class="faq-body">
-            <p>En coach, inte en träningsdagbok. Den bygger ditt schema, följer med in i gymmet och säger något om setet du just gjorde.</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Vad skiljer den från andra träningsappar?</summary>
-          <div class="faq-body">
-            <p>De flesta bygger ett program och lämnar dig med det. MinCoach står kvar under passet — den ser vad som hände i setet du nyss loggade och svarar på det, medan du står där.</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Blir det för enkelt för någon som tränat länge?</summary>
-          <div class="faq-body">
-            <p>Nej. Coachen förenklar inte, den kalibrerar. Den läser dina faktiska set och lägger vikten efter vad du klarar den dagen.</p>
-            <p>Däremot höjer den aldrig två steg på en gång, hur gärna du än vill. Ett steg är rätt oftare än en gissning.</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Funkar det om jag aldrig har tränat?</summary>
-          <div class="faq-body">
-            <p>Du behöver inte kunna något om program, progression eller periodisering. Det är coachens jobb, och den förklarar gärna varför den gör som den gör.</p>
-            <p>En sak får du lära dig: efter varje set frågar coachen hur många reps du hade kvar. I början gissar man. Det är så man lär sig.</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Vad händer när jag inte kan köra som det står?</summary>
-          <div class="faq-body">
-            <p>Maskinen är upptagen, axeln känns konstig, du har bara fyrtio minuter. Säg det till coachen.</p>
-            <p>Schemat är ett förslag, inte ett kontrakt.</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Kan coachen se hur jag lyfter?</summary>
-          <div class="faq-body">
-            <p>Ja. Filma ett set med kameraknappen i passet, så säger coachen vad den ser.</p>
-            <p>Klippet sparas aldrig. Det visas en gång, sedan är det borta.</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Behöver jag ett gym?</summary>
-          <div class="faq-body">
-            <p>Nej. Berätta vilken utrustning du har, så bygger coachen efter den. Tränar du på flera ställen håller den isär vikterna per gym.</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Vad kostar det?</summary>
-          <div class="faq-body">
-            <p>Ingenting under betan.</p>
-            <p>När betalversionen kommer säger vi till i god tid, och den kan betalas med friskvårdsbidraget.</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Finns den i App Store?</summary>
-          <div class="faq-body">
-            <p>Nej. MinCoach körs i webbläsaren och läggs till på hemskärmen — sedan beter den sig som vilken app som helst. Instruktionerna står längre upp.</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>Vem äger min träningsdata?</summary>
-          <div class="faq-body">
-            <p>Du. Hämta ut allt eller radera allt under Inställningar → Konto.</p>
-            <p>Frågor om hur vi hanterar uppgifter: <a href="mailto:support@mincoach.app">support@mincoach.app</a>.</p>
-          </div>
-        </details>
-      </div>
-    </section>
-
-    <section class="founder">
-      <div class="founder-inner">
-        <p class="section-eyebrow">Utvecklad av</p>
-        <h2>Anton Lundell</h2>
-        <p>MinCoach byggs av en person, inte ett anonymt team — och testas av mig själv i gymmet varje vecka.</p>
-        <p class="founder-note">Till vardags en av grundarna bakom Matkoma.</p>
-      </div>
-    </section>
-
-    <section class="cta-band">
-      <h2>Redo att köra?</h2>
-      <a href="installera.html" class="btn btn-primary">Testa MinCoach gratis</a>
-    </section>
-
-  </main>
-
-  <footer class="footer">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <img src="assets/logo-mark.png" alt="" class="logo-mark" />
-        <div>
-          <p class="footer-title">MinCoach</p>
-          <p class="footer-tagline">Din personliga AI-coach för gymträning.</p>
-        </div>
-      </div>
-      <a href="mailto:support@mincoach.app" class="footer-contact">support@mincoach.app</a>
+  <section class="del vem-gor-vad">
+    <div>
+      <h2>Det här gör coachen</h2>
+      <ul class="punkter coachens">
+        <li>Gör ditt schema.</li>
+        <li>Säger vilken vikt du ska ta i nästa set.</li>
+        <li>Minns hur det gick förra gången.</li>
+        <li>Svarar när du undrar något.</li>
+      </ul>
     </div>
-    <p class="footer-copy">© 2026 MinCoach. Alla rättigheter förbehållna.</p>
-  </footer>
+    <div>
+      <h2>Det här väljer du</h2>
+      <ul class="punkter">
+        <li>Om coachen gör schemat, eller om du gör det själv.</li>
+        <li>Gym eller hemma.</li>
+        <li>Hur ofta och hur länge du tränar.</li>
+        <li>Vilka övningar du kör. Byt när du vill.</li>
+      </ul>
+    </div>
+  </section>
 
+  <section class="del samtal">
+    <p class="kalla">Ur Antons egen chatt med coachen, 12&nbsp;december. Anton bygger MinCoach.</p>
+    <p class="vem">Anton</p>
+    <p class="fraga">Borde jag öka nästa gång till 200?</p>
+    <p class="vem coachen"><i></i>Coachen</p>
+    <p class="svar">Nä, inte 200 redan nästa benpass.</p>
+    <p class="resten">170&nbsp;×&nbsp;10 var starkt, men 30&nbsp;kg är ett väl stort kliv. Ta 175&nbsp;kg och sikta på att äga 8–10 reps med bra kontroll först. Sen kan vi börja prata om 180 och uppåt.</p>
+  </section>
+
+  <section class="del kom-igang">
+    <h2>Kom igång</h2>
+    <ol class="steg">
+      <li><span><b>Öppna app.mincoach.app</b> i telefonens webbläsare.</span></li>
+      <li><span><b>Lägg den på hemskärmen.</b> Sedan ligger den bland dina andra appar.</span></li>
+      <li><span><b>Logga in</b> med koden du får i mejlen. Inget lösenord.</span></li>
+      <li><span><b>Svara på några frågor.</b> Sedan gör coachen ditt schema, eller så gör du det själv.</span></li>
+    </ol>
+    <a class="knapp" href="installera.html">Visa hur jag installerar</a>
+  </section>
+
+  <!-- Här står "Vad det kostar" när betalningen släpps. -->
+
+  <section class="del fragor" id="fragor">
+    <h2>Vanliga frågor</h2>
+    <div class="lista">
+      <details><summary>Vad skiljer den från andra träningsappar?</summary><div class="svarstext">
+        <p>De flesta appar ger dig ett program, och sedan är du själv. I MinCoach är coachen med under hela passet. Den ser vad som hände i setet du nyss skrev in och svarar medan du står kvar vid maskinen.</p>
+      </div></details>
+      <details><summary>Blir det för enkelt om jag har tränat länge?</summary><div class="svarstext">
+        <p>Nej. Coachen ser dina riktiga set och väljer vikt efter vad du klarar just den dagen.</p>
+        <p>Och du kan alltid skriva in en annan vikt själv.</p>
+      </div></details>
+      <details><summary>Funkar det om jag aldrig har tränat?</summary><div class="svarstext">
+        <p>Ja. Du behöver inte kunna något om träningsprogram. Det är coachens jobb, och den förklarar gärna varför den gör som den gör.</p>
+        <p>En sak får du lära dig: efter varje set frågar appen hur många reps du hade kvar. I början gissar man, och det är så man lär sig.</p>
+      </div></details>
+      <details><summary>Vad gör jag om jag inte kan köra som det står?</summary><div class="svarstext">
+        <p>Är maskinen upptagen eller känns axeln konstig? Tryck på övningens namn, så kan du byta den. Bara för idag eller för gott.</p>
+        <p>Har du bara fyrtio minuter kan du hoppa över en övning. Och vill du ha ett råd kan du fråga coachen.</p>
+      </div></details>
+      <details><summary>Kan coachen se hur jag lyfter?</summary><div class="svarstext">
+        <p>Ja. Filma ett set med kameraknappen i passet, så säger coachen vad den ser.</p>
+        <p>Coachen tittar på klippet en gång, sedan raderas det. Det enda som sparas är vad coachen sa om det.</p>
+      </div></details>
+      <details><summary>Behöver jag ett gym?</summary><div class="svarstext">
+        <p>Nej. Berätta vilken utrustning du har, så bygger coachen efter den. Tränar du på flera ställen håller den isär vikterna för varje gym.</p>
+      </div></details>
+      <details><summary>Vad kostar det?</summary><div class="svarstext">
+        <p>Ingenting under betan.</p>
+        <p>När betalversionen kommer säger vi till i god tid.</p>
+      </div></details>
+      <details><summary>Finns den i App Store?</summary><div class="svarstext">
+        <p>Nej. Du öppnar den i webbläsaren och lägger den på hemskärmen. Sedan fungerar den som vilken app som helst. <a class="lank" href="installera.html">Så här gör du.</a></p>
+      </div></details>
+      <details><summary>Vem äger min träningsdata?</summary><div class="svarstext">
+        <p>Du. Hämta ut allt eller radera allt under Inställningar → Konto.</p>
+        <p>Frågor om hur vi hanterar uppgifter: <a class="lank" href="mailto:support@mincoach.app">support@mincoach.app</a></p>
+      </div></details>
+    </div>
+  </section>
+
+  <section class="del grundaren">
+    <h2>Vem står bakom?</h2>
+    <p class="text">Jag heter Anton Lundell. Jag bygger MinCoach själv och tränar med den varje vecka. Till vardags är jag en av grundarna bakom Matkoma.</p>
+  </section>
+
+  <footer class="fot">
+    <span>MinCoach drivs av Laurell Creations AB.</span>
+    <a class="lank" href="mailto:support@mincoach.app" style="justify-self: start">support@mincoach.app</a>
+  </footer>
+</div>
+<script>
+  // Prickarna följer svepet. Ett tryck på en prick, eller en pil på datorn,
+  // bläddrar dit.
+  const svep = document.getElementById("svep");
+  const bilder = [...svep.querySelectorAll(".bild")];
+  const prickar = [...document.querySelectorAll(".prick")];
+  const mjukt = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  // Ett steg är en bild plus glipan. Mätt i sidan, så att CSS:en äger måtten.
+  const steg = () => bilder[1].offsetLeft - bilder[0].offsetLeft || 1;
+  const nu = () => Math.round(svep.scrollLeft / steg());
+  const visaPrick = () => {
+    const i = nu();
+    prickar.forEach((p, j) => p.setAttribute("aria-current", String(j === i)));
+    bilder.forEach((b, j) => b.classList.toggle("nu", j === i));
+  };
+  svep.classList.add("har-js");
+  visaPrick();
+  const ga = (i) => svep.scrollTo({ left: Math.max(0, Math.min(prickar.length - 1, i)) * steg(), behavior: mjukt });
+  svep.addEventListener("scroll", visaPrick, { passive: true });
+  prickar.forEach((p, i) => p.addEventListener("click", () => ga(i)));
+  document.querySelectorAll(".pil").forEach((p) => p.addEventListener("click", () => ga(nu() + Number(p.dataset.steg))));
+
+  // Testa-knappen öppnar appen. I en telefon visar appen själv hur man
+  // lägger den på hemskärmen, med stegen för just den webbläsaren. På datorn
+  // och iPad gör den inte det, så där går knappen till guiden i stället.
+  // Samma telefonkoll som appen gör (useInstallTips.ts).
+  if (!/iPhone|iPod|Android/.test(navigator.userAgent)) {
+    document.getElementById("testa").href = "installera.html";
+  }
+</script>
 </body>
 </html>
