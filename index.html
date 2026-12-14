@@ -126,12 +126,12 @@
     box-shadow: 0 24px 44px -26px rgba(31, 26, 21, 0.6);
   }
   .flode {
-    height: 318px; padding: 14px 12px 12px; overflow: hidden;
+    height: 300px; padding: 14px 12px 12px; overflow: hidden;
     display: flex; flex-direction: column; gap: 8px;
   }
   .flode.full { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 56px); mask-image: linear-gradient(to bottom, transparent 0, #000 56px); }
   .kort { flex: none; padding: 11px 14px 13px; border-radius: 18px; background: #0a0f1b; border: 1px solid rgba(255, 255, 255, 0.07); font-size: 16px; line-height: 1.42; }
-  .kort.ny { animation: kom-in var(--ankomst) var(--rorelse) both; }
+  .kort.ny, .du.ny { animation: kom-in var(--ankomst) var(--rorelse) both; }
   @keyframes kom-in { from { opacity: 0; transform: translateY(12px); } }
   .etikett { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(232, 236, 243, 0.5); }
   .etikett i { width: 6px; height: 6px; border-radius: 50%; background: #3c75bf; }
@@ -158,6 +158,63 @@
   .spara:active { transform: scale(0.98); }
   .spara:disabled { opacity: 0.55; cursor: default; }
   .spara.igen { background: #192435; }
+  .du {
+    flex: none; align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.1);
+    font-size: 14px; line-height: 20px; color: rgba(255, 255, 255, 0.86);
+  }
+  .du .etikett { margin-bottom: 4px; color: rgba(255, 255, 255, 0.62); }
+
+  /* Skrivfältet längst ner i chatten, som i appen (CoachPanel.tsx). Trycker
+     man på en fråga skrivs den in här och skickas, så att det syns att man
+     skriver själv. Fältet går inte att skriva i: frågorna under styr det. */
+  .skriv { display: flex; gap: 8px; padding: 0 12px 10px; }
+  .skriv-falt {
+    flex: 1; min-width: 0; display: flex; align-items: center; height: 44px; padding: 0 12px; overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 12px; background: rgba(2, 6, 23, 0.52);
+    font-size: 16px; color: #fff; white-space: pre;
+    transition: border-color var(--byte) ease-out, background-color var(--byte) ease-out;
+  }
+  .skriv-falt.aktiv { border-color: rgba(147, 197, 253, 0.35); background: rgba(2, 6, 23, 0.65); }
+  .platshallare { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: rgba(255, 255, 255, 0.32); }
+  .skriv-falt.aktiv .platshallare { display: none; }
+  .skriv-rad { flex: none; display: flex; align-items: center; }
+  .skriv-rad i { display: none; width: 2px; height: 20px; margin-left: 1px; border-radius: 1px; background: #0a84ff; }
+  .skriv-falt.aktiv .skriv-rad i { display: block; }
+  .skicka {
+    flex: none; display: grid; place-items: center; width: 48px; height: 44px; border-radius: 12px;
+    border: 1px solid rgba(59, 130, 246, 0.2); background: #2563eb; color: #fff; opacity: 0.45;
+    transition: opacity var(--svar) ease-out;
+  }
+  .skicka.redo { opacity: 1; }
+  .skicka.redo.tryckt { opacity: 0.6; }
+  .skicka svg { width: 18px; height: 18px; }
+
+  /* Medan coachen tänker, som i appen (CoachThinking.tsx): "Coachen
+     begrundar" och tre studsande prickar, ett nytt ord varje gång. */
+  .tanker-rad { display: flex; align-items: center; gap: 8px; font-size: 14px; color: rgba(255, 255, 255, 0.68); }
+  .studs { display: flex; align-items: flex-end; gap: 4px; }
+  .studs i { width: 6px; height: 6px; border-radius: 50%; background: rgba(147, 197, 253, 0.8); animation: studs 900ms infinite; }
+  .studs i:nth-child(2) { animation-delay: 150ms; }
+  .studs i:nth-child(3) { animation-delay: 300ms; }
+  @keyframes studs {
+    0%, 100% { transform: translateY(-25%); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }
+    50% { transform: none; animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+  }
+
+  /* Frågorna: riktiga frågor ur passen, en gång var. En ställd fråga blir
+     grå. Knapparna ligger på sidan, inte i appen: appen har inga sådana. */
+  /* Raden ovanför säger att det är exempel: i appen skriver man fritt. */
+  .exempel { margin-top: 18px; font-size: 15px; color: var(--blyerts); }
+  .fragor { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .fraga {
+    min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px;
+    background: var(--krita-2); color: var(--black);
+    font: inherit; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; cursor: pointer;
+    transition: transform var(--svar) var(--rorelse), opacity var(--byte) ease-out;
+  }
+  .fraga:not(.stalld):active { transform: scale(0.98); }
+  .fraga.stalld { opacity: 0.4; cursor: default; }
 
   /* Bilderna: en stor skärm åt gången och prickar under, som i appens
      lugna läge. Nästa bild sticker fram i kanten. Utan den var prickarna det
@@ -271,6 +328,7 @@
     .slut .knapp:hover { background: #fbf9f5; }
     .spara:hover { background: #2a6bff; }
     .lank:hover { text-decoration-color: var(--black); }
+    .fraga:not(.stalld):hover { background: #e0d7c7; }
   }
 
   /* Datorn: texten och QR-koden till vänster, demon till höger, bilderna i
@@ -349,13 +407,17 @@
     </section>
 
     <section class="demo" id="demo" aria-label="Prova coachen">
-      <p class="prova"><b>Prova coachen.</b> Tryck på Spara setet, så ser du vad den svarade.</p>
+      <p class="prova"><b>Prova coachen.</b> Spara setet eller ställ en av frågorna under.</p>
       <div class="app">
         <div class="flode" id="flode" aria-live="polite">
           <article class="kort">
             <p class="etikett"><i></i>Coach · Rumänska marklyft</p>
             <p>God morgon! Rumänska först — 107,5 kg. Du öppnade 8 reps med 1 kvar sist, så vi äger den vikten idag.</p>
           </article>
+        </div>
+        <div class="skriv" aria-hidden="true">
+          <div class="skriv-falt" id="skriv-falt"><span class="skriv-rad"><span class="skriv-text"></span><i></i></span><span class="platshallare">t.ex. "det känns för lätt"</span></div>
+          <span class="skicka" id="skicka"><svg viewBox="0 0 24 24" fill="none"><path d="M20.2 4.6 10.9 20l-1.35-7.2-6.75-2.7 17.4-5.5Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="m9.7 12.75 5.45-4.25" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
         </div>
         <div class="panel">
           <div class="panel-topp"><span class="ovning">Rumänska marklyft</span><span class="raknare" id="raknare">Set 1 av 3</span></div>
@@ -367,7 +429,9 @@
           <button type="button" class="spara" id="spara">Spara setet</button>
         </div>
       </div>
-      <p class="kalla">Ett riktigt pass i rumänska marklyft, 10 december. Coachens svar är ordagranna.</p>
+      <p class="exempel">Exempelfrågor. I appen skriver du med egna ord.</p>
+      <div class="fragor" id="fragor" aria-label="Exempelfrågor"></div>
+      <p class="kalla">Riktiga set och frågor ur pass i rumänska marklyft. Coachens svar är ordagranna.</p>
     </section>
   </div>
 
@@ -560,17 +624,27 @@
     { vikt: "107,5", reps: 8, kvar: 1, svar: "8 reps med 1 kvar nu, efter PB-öppningen — starkt. Sista på 107,5 kg: kör hårt och avsluta när tekniken säger stopp." },
     { vikt: "107,5", reps: 8, kvar: 1, svar: "8 reps med 1 kvar igen — och 2 reps bättre än samma set sist. 107,5 kg sitter nu. 🔥" },
   ];
+  // Frågorna är riktiga, ställda mitt i pass i rumänska marklyft.
+  // Knappen säger frågan kort, bubblan hela frågan med stavfelen rättade.
+  // Svaren är coachens, ordagranna.
+  const FRAGOR = [
+    { knapp: "Hur långsamt ska det vara?", fraga: "Hur långsamt ska det vara?", svar: "Kontrollerat, inte segt: ca 2–3 sek ner, vänd direkt när du nått ditt djup och upp bestämt. Håll ryggen låst hela vägen." },
+    { knapp: "Stången är upptagen", fraga: "Vanlig stång är upptagen, så jag gör denna i smithmaskinen.", svar: "Funkar fint. Smithen är en bra variant här — ta ett lugnt första set och hitta en vikt för 9–10 rena reps med 1–2 kvar." },
+    { knapp: "Trött i nedre ryggen", fraga: "Det känns bra. Känner att jag blir lite trött i nedre ryggen, är det normalt?", svar: "Ja — lite trötthet i ländryggen är normalt här, den håller positionen hela setet. Så länge ryggen känns stabil och det inte är smärta: kör vidare. Tappar du ryggpositionen, avsluta setet." },
+  ];
   const flode = document.getElementById("flode");
   const spara = document.getElementById("spara");
   const falt = document.getElementById("falt");
+  const fragor = document.getElementById("fragor");
   const lugn = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sov = (ms) => new Promise((r) => setTimeout(r, ms));
   let gjorda = 0;
+  let upptagen = false;
   const forsta = flode.innerHTML;
 
-  const kort = (etikett, text, ny) => {
+  const rad = (klass, etikett, text) => {
     const a = document.createElement("article");
-    a.className = "kort" + (ny ? " ny" : "");
+    a.className = klass;
     const e = document.createElement("p"); e.className = "etikett"; e.textContent = etikett;
     const t = document.createElement("p"); t.textContent = text;
     a.append(e, t);
@@ -589,32 +663,107 @@
     spara.textContent = klar ? "Börja om" : "Spara setet";
     spara.classList.toggle("igen", klar);
   };
-  // Det nyaste svaret ska alltid synas helt: rutan glider ner till botten.
+  // Det nyaste ska alltid synas helt: rutan glider ner till botten.
   const tillBotten = (mjuk) => {
     flode.classList.toggle("full", flode.scrollHeight > flode.clientHeight + 1);
     flode.scrollTo({ top: flode.scrollHeight, behavior: mjuk && !lugn ? "smooth" : "auto" });
   };
-  // Etiketten som i appen, utan övningsnamnet: här finns bara en övning, och
-  // med namnet bröts raden i telefonen.
-  const lagg = (i, ny) => flode.append(kort(`Coach · Set ${i + 1} av ${SET.length}`, SET[i].svar, ny));
+  // Coachen tänker en stund, som i appen: "Coachen begrundar" och tre
+  // studsande prickar, ett nytt ord varje gång (CoachThinking.tsx). Sedan
+  // skrivs svaret fram, 18 ms per tecken. Med reducerad rörelse står svaret
+  // där direkt.
+  const ORD = ["tänker", "funderar", "begrundar", "grubblar", "kontemplerar", "överväger", "klurar"];
+  let ord = "";
+  const tanker = async () => {
+    const andra = ORD.filter((o) => o !== ord);
+    ord = ord ? andra[Math.floor(Math.random() * andra.length)] : "begrundar";
+    const s = document.createElement("article");
+    s.className = "kort ny tanker";
+    s.innerHTML = '<p class="etikett">Coach</p><p class="tanker-rad"><span></span><span class="studs"><i></i><i></i><i></i></span></p>';
+    s.querySelector(".tanker-rad span").textContent = "Coachen " + ord;
+    flode.append(s);
+    tillBotten(true);
+    await sov(lugn ? 200 : 1500);
+    s.remove();
+  };
+  // Frågan skrivs in i fältet som om någon skrev den, lite ojämnt, och
+  // skickas. En lång fråga glider åt vänster, som i ett riktigt fält.
+  const faltet = document.getElementById("skriv-falt");
+  const skrivRad = faltet.querySelector(".skriv-rad");
+  const skrivText = faltet.querySelector(".skriv-text");
+  const skicka = document.getElementById("skicka");
+  const skrivIn = async (text) => {
+    faltet.classList.add("aktiv");
+    for (let i = 1; i <= text.length; i++) {
+      skrivText.textContent = text.slice(0, i);
+      const over = skrivRad.offsetWidth - (faltet.clientWidth - 24);
+      skrivRad.style.transform = over > 0 ? `translateX(${-over}px)` : "";
+      skicka.classList.add("redo");
+      await sov(22 + Math.random() * 18);
+    }
+    await sov(260);
+    skicka.classList.add("tryckt");
+    await sov(150);
+    skicka.classList.remove("tryckt", "redo");
+    skrivText.textContent = "";
+    skrivRad.style.transform = "";
+    faltet.classList.remove("aktiv");
+  };
+  const skriv = async (etikett, text) => {
+    flode.setAttribute("aria-busy", "true");
+    const k = rad("kort ny", etikett, lugn ? text : "");
+    flode.append(k);
+    if (!lugn) {
+      for (let i = 1; i <= text.length; i++) {
+        k.lastChild.textContent = text.slice(0, i);
+        if (i % 5 === 0 || i === text.length) tillBotten(false);
+        await sov(18);
+      }
+    }
+    tillBotten(true);
+    flode.removeAttribute("aria-busy");
+  };
+  const las = (pa) => { upptagen = pa; spara.disabled = pa; };
+  const borjaOm = () => {
+    gjorda = 0;
+    flode.innerHTML = forsta;
+    tillBotten(false);
+    visaPanel();
+    fragor.querySelectorAll(".fraga").forEach((b) => { b.classList.remove("stalld"); b.removeAttribute("aria-disabled"); });
+  };
 
   spara.addEventListener("click", async () => {
-    if (gjorda >= SET.length) { gjorda = 0; flode.innerHTML = forsta; tillBotten(false); visaPanel(); return; }
-    spara.disabled = true;
+    if (upptagen) return;
+    if (gjorda >= SET.length) { borjaOm(); return; }
+    las(true);
     falt.classList.add("byter");
-    const skriver = kort("Coach", "", true);
-    skriver.classList.add("skriver");
-    skriver.lastChild.innerHTML = "<span></span><span></span><span></span>";
-    flode.append(skriver);
-    tillBotten(true);
-    await sov(lugn ? 200 : 1300);
-    skriver.remove();
-    lagg(gjorda, true);
-    tillBotten(true);
-    gjorda++;
+    await tanker();
+    const i = gjorda++;
     visaPanel();
     falt.classList.remove("byter");
-    spara.disabled = false;
+    await skriv(`Coach · Set ${i + 1} av ${SET.length}`, SET[i].svar);
+    las(false);
+  });
+
+  FRAGOR.forEach((f) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "fraga";
+    b.textContent = f.knapp;
+    b.addEventListener("click", async () => {
+      if (upptagen || b.classList.contains("stalld")) return;
+      las(true);
+      b.classList.add("stalld");
+      b.setAttribute("aria-disabled", "true");
+      if (!lugn) await skrivIn(f.fraga);
+      flode.append(rad("du ny", "Du", f.fraga));
+      tillBotten(true);
+      await sov(lugn ? 0 : 300);
+      await tanker();
+      await skriv("Coach · Rumänska marklyft", f.svar);
+      las(false);
+    });
+    fragor.append(b);
   });
 </script>
 </body>
