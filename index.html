@@ -63,12 +63,19 @@
   .lank:active, .meny a:not(.knapp):active, .namn:active, .prick:active, summary:active, .fotlankar a:active { opacity: 0.6; }
   :focus-visible { outline: 2px solid var(--black); outline-offset: 3px; border-radius: 8px; }
 
-  /* Huvudet följer med. Högst upp ser det ut som förut. När den stora
-     knappen har rullat ur bild får huvudet en frostad yta och en liten
-     Testa-knapp, så att det alltid finns en knapp nära tummen. */
-  .huvud { position: sticky; top: 0; z-index: 20; transition: background-color var(--byte) ease-out, box-shadow var(--byte) ease-out; }
-  .huvud.flyter {
+  /* Huvudet följer med på en egen yta, så att texten som rullar under
+     inte syns igenom. Ytan har sidans färg, så högst upp syns den inte.
+     När sidan har rullat blir den frostad och får en linje under. Frosten
+     väntar till dess: i Chrome och Edge på Windows gör den att texten på
+     hela sidan tappar ClearType. När den stora knappen har rullat ur bild
+     får huvudet en liten Testa-knapp, så att det alltid finns en knapp
+     nära tummen. */
+  .huvud {
+    position: sticky; top: 0; z-index: 20;
     background: rgba(243, 238, 228, 0.84);
+    transition: box-shadow var(--byte) ease-out;
+  }
+  .huvud.rullad {
     -webkit-backdrop-filter: saturate(1.4) blur(16px); backdrop-filter: saturate(1.4) blur(16px);
     box-shadow: 0 1px 0 var(--linje);
   }
@@ -535,8 +542,12 @@
     document.querySelectorAll(".testa-lank").forEach((l) => { l.href = "installera.html"; });
   }
 
-  // Huvudet flyter när den stora knappen (eller QR-koden) rullat förbi.
+  // Huvudet: linjen under kommer när sidan har rullat, och den lilla
+  // Testa-knappen när den stora knappen (eller QR-koden) har rullat förbi.
   const huvud = document.getElementById("huvud");
+  const rullad = () => huvud.classList.toggle("rullad", scrollY > 0);
+  addEventListener("scroll", rullad, { passive: true });
+  rullad();
   const handling = document.querySelector(".hero .handling");
   new IntersectionObserver(([e]) => {
     huvud.classList.toggle("flyter", !e.isIntersecting && e.boundingClientRect.top < 0);
