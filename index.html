@@ -672,11 +672,17 @@
   };
   // Coachen tänker en stund, som i appen: "Coachen begrundar" och tre
   // studsande prickar, ett nytt ord varje gång (CoachThinking.tsx). Sedan
-  // skrivs svaret fram, 18 ms per tecken. Med reducerad rörelse står svaret
-  // där direkt.
+  // skrivs svaret fram, 18 ms per tecken som i passet (useTypewriter i
+  // CoachPanel.tsx). Med reducerad rörelse står svaret där direkt.
+  // Lika länge som coachen brukar tänka i appen, mitten av alla svar 15 nov
+  // till 14 dec 2026: en fråga 2,7 s och ett set 1,7 s, och sedan väntar
+  // appen 300 ms innan den skriver. Alltså 3,0 och 2,0 s från skickat till
+  // första ordet; för en fråga går 300 ms av dem före prickarna.
+  const TANKER_FRAGA = 2700;
+  const TANKER_SET = 2000;
   const ORD = ["tänker", "funderar", "begrundar", "grubblar", "kontemplerar", "överväger", "klurar"];
   let ord = "";
-  const tanker = async () => {
+  const tanker = async (ms) => {
     const andra = ORD.filter((o) => o !== ord);
     ord = ord ? andra[Math.floor(Math.random() * andra.length)] : "begrundar";
     const s = document.createElement("article");
@@ -685,11 +691,13 @@
     s.querySelector(".tanker-rad span").textContent = "Coachen " + ord;
     flode.append(s);
     tillBotten(true);
-    await sov(lugn ? 200 : 1500);
+    await sov(lugn ? 200 : ms);
     s.remove();
   };
   // Frågan skrivs in i fältet som om någon skrev den, lite ojämnt, och
   // skickas. En lång fråga glider åt vänster, som i ett riktigt fält.
+  // Ungefär 60 ms per tecken: snabbt, men så att man hinner se att någon
+  // skriver och inte bara att texten matas in.
   const faltet = document.getElementById("skriv-falt");
   const skrivRad = faltet.querySelector(".skriv-rad");
   const skrivText = faltet.querySelector(".skriv-text");
@@ -701,7 +709,7 @@
       const over = skrivRad.offsetWidth - (faltet.clientWidth - 24);
       skrivRad.style.transform = over > 0 ? `translateX(${-over}px)` : "";
       skicka.classList.add("redo");
-      await sov(22 + Math.random() * 18);
+      await sov(44 + Math.random() * 36);
     }
     await sov(260);
     skicka.classList.add("tryckt");
@@ -739,7 +747,7 @@
     if (gjorda >= SET.length) { borjaOm(); return; }
     las(true);
     falt.classList.add("byter");
-    await tanker();
+    await tanker(TANKER_SET);
     const i = gjorda++;
     visaPanel();
     falt.classList.remove("byter");
@@ -761,7 +769,7 @@
       flode.append(rad("du-fraga ny", "Du", f.fraga));
       tillBotten(true);
       await sov(lugn ? 0 : 300);
-      await tanker();
+      await tanker(TANKER_FRAGA);
       await skriv("Coach · Rumänska marklyft", f.svar);
       las(false);
     });
