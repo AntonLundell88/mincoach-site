@@ -131,7 +131,7 @@
   }
   .flode.full { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 56px); mask-image: linear-gradient(to bottom, transparent 0, #000 56px); }
   .kort { flex: none; padding: 11px 14px 13px; border-radius: 18px; background: #0a0f1b; border: 1px solid rgba(255, 255, 255, 0.07); font-size: 16px; line-height: 1.42; }
-  .kort.ny, .du.ny { animation: kom-in var(--ankomst) var(--rorelse) both; }
+  .kort.ny, .du-fraga.ny { animation: kom-in var(--ankomst) var(--rorelse) both; }
   @keyframes kom-in { from { opacity: 0; transform: translateY(12px); } }
   .etikett { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(232, 236, 243, 0.5); }
   .etikett i { width: 6px; height: 6px; border-radius: 50%; background: #3c75bf; }
@@ -158,12 +158,14 @@
   .spara:active { transform: scale(0.98); }
   .spara:disabled { opacity: 0.55; cursor: default; }
   .spara.igen { background: #192435; }
-  .du {
+  /* Egna namn i demon: .du är pratbubblan i chattavsnittet längre ner och
+     .fragor är "Vanliga frågor". Samma namn här gav dem demons stil. */
+  .du-fraga {
     flex: none; align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 16px;
     border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.1);
     font-size: 14px; line-height: 20px; color: rgba(255, 255, 255, 0.86);
   }
-  .du .etikett { margin-bottom: 4px; color: rgba(255, 255, 255, 0.62); }
+  .du-fraga .etikett { margin-bottom: 4px; color: rgba(255, 255, 255, 0.62); }
 
   /* Skrivfältet längst ner i chatten, som i appen (CoachPanel.tsx). Trycker
      man på en fråga skrivs den in här och skickas, så att det syns att man
@@ -206,7 +208,7 @@
      grå. Knapparna ligger på sidan, inte i appen: appen har inga sådana. */
   /* Raden ovanför säger att det är exempel: i appen skriver man fritt. */
   .exempel { margin-top: 18px; font-size: 15px; color: var(--blyerts); }
-  .fragor { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .exempelfragor { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .fraga {
     min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px;
     background: var(--krita-2); color: var(--black);
@@ -430,7 +432,7 @@
         </div>
       </div>
       <p class="exempel">Exempelfrågor. I appen skriver du med egna ord.</p>
-      <div class="fragor" id="fragor" aria-label="Exempelfrågor"></div>
+      <div class="exempelfragor" id="exempelfragor" aria-label="Exempelfrågor"></div>
       <p class="kalla">Riktiga set och frågor ur pass i rumänska marklyft. Coachens svar är ordagranna.</p>
     </section>
   </div>
@@ -635,7 +637,7 @@
   const flode = document.getElementById("flode");
   const spara = document.getElementById("spara");
   const falt = document.getElementById("falt");
-  const fragor = document.getElementById("fragor");
+  const fragor = document.getElementById("exempelfragor");
   const lugn = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sov = (ms) => new Promise((r) => setTimeout(r, ms));
   let gjorda = 0;
@@ -756,7 +758,7 @@
       b.classList.add("stalld");
       b.setAttribute("aria-disabled", "true");
       if (!lugn) await skrivIn(f.fraga);
-      flode.append(rad("du ny", "Du", f.fraga));
+      flode.append(rad("du-fraga ny", "Du", f.fraga));
       tillBotten(true);
       await sov(lugn ? 0 : 300);
       await tanker();
