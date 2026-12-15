@@ -132,6 +132,13 @@
   .flode.full { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 56px); mask-image: linear-gradient(to bottom, transparent 0, #000 56px); }
   .kort { flex: none; padding: 11px 14px 13px; border-radius: 18px; background: #0a0f1b; border: 1px solid rgba(255, 255, 255, 0.07); font-size: 16px; line-height: 1.42; }
   .kort.ny, .du-fraga.ny { animation: kom-in var(--ankomst) var(--rorelse) both; }
+  /* Coachens svar skrivs fram. Sidans text-wrap: pretty räknar om
+     radbrytningarna medan texten växer, så att ord hoppar mellan raderna.
+     Här bryts raderna som i appen, en i taget. Resten av ordet som skrivs
+     står osynligt på plats (se skriv), så att ordet ligger på rätt rad
+     från första bokstaven. */
+  .kort.ny p { text-wrap: wrap; }
+  .kort .ordets-rest { visibility: hidden; }
   @keyframes kom-in { from { opacity: 0; transform: translateY(12px); } }
   .etikett { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(232, 236, 243, 0.5); }
   .etikett i { width: 6px; height: 6px; border-radius: 50%; background: #3c75bf; }
@@ -672,14 +679,16 @@
   };
   // Coachen tänker en stund, som i appen: "Coachen begrundar" och tre
   // studsande prickar, ett nytt ord varje gång (CoachThinking.tsx). Sedan
-  // skrivs svaret fram, 18 ms per tecken som i passet (useTypewriter i
-  // CoachPanel.tsx). Med reducerad rörelse står svaret där direkt.
+  // skrivs svaret fram, 25 ms per tecken: lite lugnare än appens 18
+  // (useTypewriter i CoachPanel.tsx), så att man hinner läsa medan det
+  // skrivs. Med reducerad rörelse står svaret där direkt.
   // Lika länge som coachen brukar tänka i appen, mitten av alla svar 15 nov
   // till 14 dec 2026: en fråga 2,7 s och ett set 1,7 s, och sedan väntar
   // appen 300 ms innan den skriver. Alltså 3,0 och 2,0 s från skickat till
   // första ordet; för en fråga går 300 ms av dem före prickarna.
   const TANKER_FRAGA = 2700;
   const TANKER_SET = 2000;
+  const SKRIVTAKT = 25;
   const ORD = ["tänker", "funderar", "begrundar", "grubblar", "kontemplerar", "överväger", "klurar"];
   let ord = "";
   const tanker = async (ms) => {
@@ -696,7 +705,7 @@
   };
   // Frågan skrivs in i fältet som om någon skrev den, lite ojämnt, och
   // skickas. En lång fråga glider åt vänster, som i ett riktigt fält.
-  // Ungefär 60 ms per tecken: snabbt, men så att man hinner se att någon
+  // Ungefär 80 ms per tecken: snabbt, men så att man hinner se att någon
   // skriver och inte bara att texten matas in.
   const faltet = document.getElementById("skriv-falt");
   const skrivRad = faltet.querySelector(".skriv-rad");
@@ -709,7 +718,7 @@
       const over = skrivRad.offsetWidth - (faltet.clientWidth - 24);
       skrivRad.style.transform = over > 0 ? `translateX(${-over}px)` : "";
       skicka.classList.add("redo");
-      await sov(44 + Math.random() * 36);
+      await sov(60 + Math.random() * 40);
     }
     await sov(260);
     skicka.classList.add("tryckt");
@@ -724,11 +733,22 @@
     const k = rad("kort ny", etikett, lugn ? text : "");
     flode.append(k);
     if (!lugn) {
+      // Det skrivna syns, resten av ordet står osynligt bredvid. Utan det
+      // börjar ett långt ord i slutet av raden och hoppar ner när det inte
+      // längre får plats.
+      const p = k.lastChild;
+      const synligt = document.createTextNode("");
+      const resten = document.createElement("span");
+      resten.className = "ordets-rest";
+      p.replaceChildren(synligt, resten);
       for (let i = 1; i <= text.length; i++) {
-        k.lastChild.textContent = text.slice(0, i);
+        synligt.data = text.slice(0, i);
+        const ordslut = text.slice(i).search(/\s/);
+        resten.textContent = ordslut < 0 ? text.slice(i) : text.slice(i, i + ordslut);
         if (i % 5 === 0 || i === text.length) tillBotten(false);
-        await sov(18);
+        await sov(SKRIVTAKT);
       }
+      p.textContent = text;
     }
     tillBotten(true);
     flode.removeAttribute("aria-busy");
